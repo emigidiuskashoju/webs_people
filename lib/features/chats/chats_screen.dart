@@ -20,6 +20,7 @@ import '../map/services/location_request_service.dart';
 import '../presence/models/user_presence.dart';
 import '../presence/services/presence_service.dart';
 import 'chat_screen.dart';
+import 'contact_profile_screen.dart';
 import 'data/chat_database.dart';
 import 'data/chat_repository.dart';
 import 'models/phone_contact.dart';
@@ -1206,7 +1207,11 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
             padding: const EdgeInsets.all(14),
             child: Row(
               children: [
-                _buildAvatarWithPresence(contact, user),
+                // Tap the photo to see their profile (the rest opens the chat)
+                GestureDetector(
+                  onTap: () => _openProfile(user, contact),
+                  child: _buildAvatarWithPresence(contact, user),
+                ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(
@@ -1421,6 +1426,28 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
 
     if (!mounted) return;
     await _loadSummariesAndPending();
+  }
+
+  void _openProfile(ContactMatchUser user, PhoneContact contact) {
+    final currentUserId = _currentUserId;
+    if (currentUserId == null || currentUserId == user.id) return;
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (profileContext) => ContactProfileScreen(
+          currentUserId: currentUserId,
+          userId: user.id,
+          name: user.name.trim().isNotEmpty ? user.name.trim() : contact.name,
+          phoneNumber: user.phoneNumber,
+          profilePhotoUrl: user.profilePhotoUrl,
+          isSavedContact: !_isOtherChat(contact),
+          registeredName: _otherChatRegisteredNames[contact.phoneNumber],
+          onMessage: () {
+            Navigator.of(profileContext).pop();
+            _openChat(user, contact);
+          },
+        ),
+      ),
+    );
   }
 
   Future<void> _inviteContact(PhoneContact contact) async {

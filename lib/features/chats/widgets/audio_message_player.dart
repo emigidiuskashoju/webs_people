@@ -1,15 +1,19 @@
-import 'dart:io';
-
-import 'package:audioplayers/audioplayers.dart';
 import 'package:flutter/material.dart';
 
+import '../services/voice_player.dart';
 
 /// A compact voice-note player: play/pause, a seek bar and the time.
-class AudioMessagePlayer extends StatefulWidget {
+/// The sound itself is played by [VoicePlayer], so it keeps going after
+/// the chat is closed.
+class AudioMessagePlayer extends StatelessWidget {
   final String filePath;
   final int? durationMs;
   final Color accent;
   final Color textColor;
+
+  /// Chat and sender, shown in the "now playing" bar.
+  final String? conversationId;
+  final String title;
 
   const AudioMessagePlayer({
     super.key,
@@ -17,138 +21,193 @@ class AudioMessagePlayer extends StatefulWidget {
     required this.durationMs,
     required this.accent,
     required this.textColor,
+    this.conversationId,
+    this.title = '',
   });
 
   @override
-  State<AudioMessagePlayer> createState() => _AudioMessagePlayerState();
-}
-
-class _AudioMessagePlayerState extends State<AudioMessagePlayer> {
-  final AudioPlayer _player = AudioPlayer();
-  Duration _position = Duration.zero;
-  Duration _total = Duration.zero;
-  bool _playing = false;
-
-  @override
-  void initState() {
-    super.initState();
-    if (widget.durationMs != null) {
-      _total = Duration(milliseconds: widget.durationMs!);
-    }
-    _player.onDurationChanged.listen((d) {
-      if (mounted && d > Duration.zero) setState(() => _total = d);
-    });
-    _player.onPositionChanged.listen((p) {
-      if (mounted) setState(() => _position = p);
-    });
-    _player.onPlayerStateChanged.listen((state) {
-      if (mounted) setState(() => _playing = state == PlayerState.playing);
-    });
-    _player.onPlayerComplete.listen((_) {
-      if (mounted) {
-        setState(() {
-          _playing = false;
-          _position = Duration.zero;
-        });
-      }
-    });
-  }
-
-  @override
-  void dispose() {
-    _player.dispose();
-    super.dispose();
-  }
-
-  Future<void> _toggle() async {
-    try {
-      if (_playing) {
-        await _player.pause();
-      } else {
-        if (!File(widget.filePath).existsSync()) return;
-        await _player.play(DeviceFileSource(widget.filePath));
-      }
-    } catch (_) {}
-  }
-
-  String _fmt(Duration d) {
-    final m = d.inMinutes.remainder(60).toString();
-    final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '$m:$s';
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final totalMs = _total.inMilliseconds;
-    final value = totalMs == 0
-        ? 0.0
-        : (_position.inMilliseconds / totalMs).clamp(0.0, 1.0);
-    final shown = _playing || _position > Duration.zero ? _position : _total;
+    final player = VoicePlayer.instance;
+    return ListenableBuilder(
+      listenable: player,
+      builder: (context, _) {
+        final mine = player.isCurrent(filePath);
+        final playing = mine && player.playing;
+        final total = mine && player.total > Duration.zero
+            ? player.total
+            : Duration(milliseconds: durationMs ?? 0);
+        final position = mine ? player.position : Duration.zero;
+        final totalMs = total.inMilliseconds;
+        final value = totalMs == 0
+            ? 0.0
+            : (position.inMilliseconds / totalMs).clamp(0.0, 1.0);
+        final shown = mine && position > Duration.zero ? position : total;
 
-    return SizedBox(
-      width: 210,
-      child: Row(
-        children: [
-          GestureDetector(
-            onTap: _toggle,
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration:
-                  BoxDecoration(color: widget.accent, shape: BoxShape.circle),
-              child: Icon(
-                _playing ? Icons.pause : Icons.play_arrow,
-                color: Colors.white,
-                size: 22,
-              ),
-            ),
-          ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  height: 18,
-                  child: SliderTheme(
-                    data: SliderThemeData(
-                      trackHeight: 3,
-                      thumbShape:
-                          const RoundSliderThumbShape(enabledThumbRadius: 6),
-                      overlayShape:
-                          const RoundSliderOverlayShape(overlayRadius: 12),
-                      activeTrackColor: widget.accent,
-                      inactiveTrackColor: widget.accent.withValues(alpha: 0.25),
-                      thumbColor: widget.accent,
-                    ),
-                    child: Slider(
-                      value: value,
-                      onChanged: (v) async {
-                        if (totalMs == 0) return;
-                        final pos =
-                            Duration(milliseconds: (v * totalMs).round());
-                        await _player.seek(pos);
-                        setState(() => _position = pos);
-                      },
-                    ),
+        return SizedBox(
+          width: 210,
+          child: Row(
+            children: [
+              GestureDetector(
+                onTap: () => player.toggle(
+                  filePath,
+                  durationMs: durationMs,
+                  conversationId: conversationId,
+                  title: title,
+                ),
+                child: Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: accent,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    playing ? Icons.pause : Icons.play_arrow,
+                    color: Colors.white,
+                    size: 22,
                   ),
                 ),
-                Row(
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(Icons.mic, size: 13, color: widget.textColor),
-                    const SizedBox(width: 4),
-                    Text(
-                      _fmt(shown),
-                      style: TextStyle(fontSize: 11, color: widget.textColor),
+                    SizedBox(
+                      height: 18,
+                      child: SliderTheme(
+                        data: SliderThemeData(
+                          trackHeight: 3,
+                          thumbShape: const RoundSliderThumbShape(
+                            enabledThumbRadius: 6,
+                          ),
+                          overlayShape: const RoundSliderOverlayShape(
+                            overlayRadius: 12,
+                          ),
+                          activeTrackColor: accent,
+                          inactiveTrackColor: accent.withValues(alpha: 0.25),
+                          thumbColor: accent,
+                        ),
+                        child: Slider(
+                          value: value,
+                          onChanged: (v) {
+                            if (!mine || totalMs == 0) return;
+                            player.seek(
+                              filePath,
+                              Duration(milliseconds: (v * totalMs).round()),
+                            );
+                          },
+                        ),
+                      ),
+                    ),
+                    Row(
+                      children: [
+                        Icon(Icons.mic, size: 13, color: textColor),
+                        const SizedBox(width: 4),
+                        Text(
+                          fmtDuration(shown),
+                          style: TextStyle(fontSize: 11, color: textColor),
+                        ),
+                      ],
                     ),
                   ],
                 ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
+    );
+  }
+}
+
+String fmtDuration(Duration d) {
+  final m = d.inMinutes.remainder(60).toString();
+  final s = d.inSeconds.remainder(60).toString().padLeft(2, '0');
+  return '$m:$s';
+}
+
+/// Small bar shown while a voice note plays outside its own chat:
+/// who sent it, play/pause, progress and a close button.
+class NowPlayingBar extends StatelessWidget {
+  /// Hide the bar while inside this chat (its own bubble shows the player).
+  final String? hideForConversation;
+
+  const NowPlayingBar({super.key, this.hideForConversation});
+
+  @override
+  Widget build(BuildContext context) {
+    final player = VoicePlayer.instance;
+    return ListenableBuilder(
+      listenable: player,
+      builder: (context, _) {
+        final path = player.currentPath;
+        if (path == null ||
+            (hideForConversation != null &&
+                player.conversationId == hideForConversation)) {
+          return const SizedBox.shrink();
+        }
+        final totalMs = player.total.inMilliseconds;
+        final value = totalMs == 0
+            ? 0.0
+            : (player.position.inMilliseconds / totalMs).clamp(0.0, 1.0);
+        const green = Color(0xFF2E7D32);
+        return Material(
+          color: Theme.of(context).colorScheme.surface,
+          elevation: 3,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              LinearProgressIndicator(
+                value: value,
+                minHeight: 2,
+                color: green,
+                backgroundColor: green.withValues(alpha: 0.15),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(12, 4, 4, 4),
+                child: Row(
+                  children: [
+                    const Icon(Icons.mic, color: green, size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        player.title.isNotEmpty
+                            ? 'Voice message · ${player.title}'
+                            : 'Voice message',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    Text(
+                      fmtDuration(player.position),
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    IconButton(
+                      tooltip: player.playing ? 'Pause' : 'Play',
+                      icon: Icon(
+                        player.playing
+                            ? Icons.pause_circle_filled
+                            : Icons.play_circle_filled,
+                        color: green,
+                        size: 30,
+                      ),
+                      onPressed: () => player.toggle(path),
+                    ),
+                    IconButton(
+                      tooltip: 'Stop',
+                      icon: const Icon(Icons.close),
+                      onPressed: player.stop,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

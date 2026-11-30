@@ -30,6 +30,9 @@ import 'services/outbox_service.dart';
 import 'data/chat_repository.dart';
 import 'models/chat_message.dart';
 import 'widgets/audio_message_player.dart';
+import 'widgets/image_send_screen.dart';
+import 'widgets/photo_album.dart';
+import 'contact_profile_screen.dart';
 
 class ChatScreen extends StatefulWidget {
   final int currentUserId;
@@ -71,6 +74,12 @@ class _ChatScreenState extends State<ChatScreen> {
   final PresenceService _presenceService = PresenceService();
 
   List<ChatMessage> _messages = [];
+
+  // The newest message is at the bottom (offset 0, the list is reversed).
+  // While you read older messages we don't pull you down; new ones are
+  // counted on the round "↓" button instead.
+  bool _atBottom = true;
+  int _newBelow = 0;
   List<LocationRequest> _locationRequests = [];
   Timer? _locationRequestTimer;
   Timer? _statusPollTimer;
@@ -137,9 +146,7 @@ class _ChatScreenState extends State<ChatScreen> {
     // --- ANALYTICS: Track chat open ---
     FirebaseAnalytics.instance.logEvent(
       name: 'screen_view',
-      parameters: {
-        'screen_name': 'main_chat',
-      },
+      parameters: {'screen_name': 'main_chat'},
     );
     // ----------------------------------
 
@@ -149,6 +156,7 @@ class _ChatScreenState extends State<ChatScreen> {
     unawaited(NotificationService.instance.cancelConversation(_conversationId));
 
     _messageController.addListener(_onComposerChanged);
+    _scrollController.addListener(_onScroll);
 
     _loadMessages();
     _loadLocationRequests();
@@ -197,22 +205,18 @@ class _ChatScreenState extends State<ChatScreen> {
 
     if (hasText && !_typingSignalSent) {
       _typingSignalSent = true;
-      PresenceHeartbeat.instance
-          .setTypingConversation(_conversationId);
+      PresenceHeartbeat.instance.setTypingConversation(_conversationId);
     }
 
     _typingStopDebounce?.cancel();
 
-    _typingStopDebounce = Timer(
-      const Duration(seconds: 3),
-      () {
-        if (!mounted) return;
-        if (_messageController.text.trim().isEmpty) {
-          _typingSignalSent = false;
-          PresenceHeartbeat.instance.setTypingConversation(null);
-        }
-      },
-    );
+    _typingStopDebounce = Timer(const Duration(seconds: 3), () {
+      if (!mounted) return;
+      if (_messageController.text.trim().isEmpty) {
+        _typingSignalSent = false;
+        PresenceHeartbeat.instance.setTypingConversation(null);
+      }
+    });
   }
 
   // ===================================================================
@@ -221,8 +225,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Future<void> _loadPresence() async {
     try {
-      final presence =
-          await _presenceService.getForUser(widget.userId);
+      final presence = await _presenceService.getForUser(widget.userId);
       if (!mounted) return;
       setState(() => _presence = presence);
     } catch (_) {}
@@ -243,7 +246,6 @@ class _ChatScreenState extends State<ChatScreen> {
         _messages = messages;
         _isLoading = false;
       });
-      _scrollToBottom();
       await _receiveMessages();
       await _markMessagesAsRead();
       await _syncReadReceipts();
@@ -264,8 +266,7 @@ class _ChatScreenState extends State<ChatScreen> {
         currentUserId: widget.currentUserId,
       );
       if (!mounted) return;
-      setState(() => _messages = messages);
-      _scrollToBottom();
+      _setMessages(messages);
       await _markMessagesAsRead();
       await _syncReadReceipts();
     } catch (_) {}
@@ -297,16 +298,14 @@ class _ChatScreenState extends State<ChatScreen> {
 
       if (!mounted) return;
 
-      final changed = messages.length != _messages.length ||
+      final changed =
+          messages.length != _messages.length ||
           messages.any((m) {
-            final idx =
-                _messages.indexWhere((old) => old.localId == m.localId);
+            final idx = _messages.indexWhere((old) => old.localId == m.localId);
             return idx == -1 || _messages[idx].status != m.status;
           });
 
-      if (changed) {
-        setState(() => _messages = messages);
-      }
+      if (changed) _setMessages(messages);
     } catch (_) {}
   }
 
@@ -321,7 +320,7 @@ class _ChatScreenState extends State<ChatScreen> {
         currentUserId: widget.currentUserId,
       );
       if (!mounted) return;
-      setState(() => _messages = messages);
+      _setMessages(messages);
     } catch (_) {}
   }
 
@@ -334,7 +333,7 @@ class _ChatScreenState extends State<ChatScreen> {
         currentUserId: widget.currentUserId,
       );
       if (!mounted) return;
-      setState(() => _messages = messages);
+      _setMessages(messages);
     } catch (_) {}
   }
 
@@ -370,8 +369,7 @@ class _ChatScreenState extends State<ChatScreen> {
       currentUserId: widget.currentUserId,
     );
     if (!mounted) return;
-    setState(() => _messages = messages);
-    _scrollToBottom();
+    _setMessages(messages, follow: true);
   }
 
   Future<void> _pickAndSendImage() async {
@@ -383,7 +381,18 @@ class _ChatScreenState extends State<ChatScreen> {
         maxWidth: 1600,
         maxHeight: 1600,
       );
-      if (picked.isEmpty) return;
+      if (picked.isEmpty || !mounted) return;
+
+      // Preview: swipe through the photos and add a caption to each.
+      final photos = await Navigator.of(context).push<List<PickedPhoto>>(
+        MaterialPageRoute(
+          builder: (_) => ImageSendScreen(
+            files: picked.map((x) => File(x.path)).toList(),
+            recipientName: _title,
+          ),
+        ),
+      );
+      if (photos == null || photos.isEmpty || !mounted) return;
 
       // Only the first photo carries the reply quote.
       final reply = _replyFields();
@@ -392,13 +401,14 @@ class _ChatScreenState extends State<ChatScreen> {
         _replyingTo = null;
       });
 
-      for (var i = 0; i < picked.length; i++) {
+      for (var i = 0; i < photos.length; i++) {
         await _repository.createAndSendMediaMessage(
           senderId: widget.currentUserId,
           recipientId: widget.userId,
           conversationId: _conversationId,
           type: MessageType.image,
-          file: File(picked[i].path),
+          file: photos[i].file,
+          caption: photos[i].caption,
           replyPreview: i == 0 ? reply?.preview : null,
           replySender: i == 0 ? reply?.sender : null,
           replyType: i == 0 ? reply?.type : null,
@@ -532,8 +542,7 @@ class _ChatScreenState extends State<ChatScreen> {
       );
 
       if (!mounted) return;
-      setState(() => _messages = messages);
-      _scrollToBottom();
+      _setMessages(messages, follow: true);
 
       Future.delayed(const Duration(milliseconds: 800), () async {
         if (!mounted) return;
@@ -542,9 +551,7 @@ class _ChatScreenState extends State<ChatScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Message could not be sent.'),
-        ),
+        const SnackBar(content: Text('Message could not be sent.')),
       );
     }
   }
@@ -557,8 +564,7 @@ class _ChatScreenState extends State<ChatScreen> {
         currentUserId: widget.currentUserId,
       );
       if (!mounted) return;
-      setState(() => _messages = messages);
-      _scrollToBottom();
+      _setMessages(messages);
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -620,18 +626,18 @@ class _ChatScreenState extends State<ChatScreen> {
                     Icons.copy_outlined,
                     color: WebsColors.primaryGreen,
                   ),
-                title: Text(
-                  'Copy',
-                  style: TextStyle(
-                    color: WebsColors.textDark(sheetContext),
-                    fontWeight: FontWeight.w600,
+                  title: Text(
+                    'Copy',
+                    style: TextStyle(
+                      color: WebsColors.textDark(sheetContext),
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
+                  onTap: () async {
+                    Navigator.of(sheetContext).pop();
+                    await _copyMessage(message);
+                  },
                 ),
-                onTap: () async {
-                  Navigator.of(sheetContext).pop();
-                  await _copyMessage(message);
-                },
-              ),
               ListTile(
                 leading: const Icon(
                   Icons.delete_outline,
@@ -674,9 +680,7 @@ class _ChatScreenState extends State<ChatScreen> {
       builder: (dialogContext) {
         return AlertDialog(
           title: const Text('Delete message?'),
-          content: const Text(
-            'This will remove the message from this device.',
-          ),
+          content: const Text('This will remove the message from this device.'),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
@@ -684,9 +688,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
-              style: FilledButton.styleFrom(
-                backgroundColor: Colors.redAccent,
-              ),
+              style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
               child: const Text('Delete'),
             ),
           ],
@@ -755,9 +757,9 @@ class _ChatScreenState extends State<ChatScreen> {
       );
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_cleanError(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_cleanError(e))));
     } finally {
       if (mounted) setState(() => _isHandlingLocationRequest = false);
     }
@@ -774,14 +776,14 @@ class _ChatScreenState extends State<ChatScreen> {
             .map((item) => item.id == updated.id ? updated : item)
             .toList();
       });
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Location request denied.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Location request denied.')));
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(_cleanError(e))),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_cleanError(e))));
     } finally {
       if (mounted) setState(() => _isHandlingLocationRequest = false);
     }
@@ -799,11 +801,51 @@ class _ChatScreenState extends State<ChatScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!_scrollController.hasClients) return;
       _scrollController.animateTo(
-        _scrollController.position.maxScrollExtent,
+        0, // reversed list: 0 is the newest message
         duration: const Duration(milliseconds: 250),
         curve: Curves.easeOut,
       );
     });
+  }
+
+  void _onScroll() {
+    if (!_scrollController.hasClients) return;
+    final atBottom = _scrollController.offset < 150;
+    if (atBottom != _atBottom) {
+      setState(() {
+        _atBottom = atBottom;
+        if (atBottom) _newBelow = 0;
+      });
+    }
+  }
+
+  /// Show [messages] — but only rebuild when something really changed, and
+  /// only move the list when you sent something ([follow]). Messages that
+  /// arrive while you read older ones are counted on the "↓" button.
+  void _setMessages(List<ChatMessage> messages, {bool follow = false}) {
+    if (!mounted) return;
+    final same =
+        messages.length == _messages.length &&
+        Iterable<int>.generate(messages.length).every((i) {
+          final a = messages[i], b = _messages[i];
+          return a.localId == b.localId &&
+              a.status == b.status &&
+              a.mediaLocalPath == b.mediaLocalPath &&
+              a.text == b.text;
+        });
+    if (same) {
+      if (follow) _scrollToBottom();
+      return;
+    }
+    final known = _messages.map((m) => m.localId).toSet();
+    final incoming = messages
+        .where((m) => !m.isMine && !known.contains(m.localId))
+        .length;
+    setState(() {
+      _messages = messages;
+      if (!follow && !_atBottom && incoming > 0) _newBelow += incoming;
+    });
+    if (follow) _scrollToBottom();
   }
 
   String _formatTime(DateTime dateTime) {
@@ -860,8 +902,8 @@ class _ChatScreenState extends State<ChatScreen> {
             isIncoming
                 ? '${widget.name} is requesting your current location.'
                 : isOutgoing
-                    ? 'You requested ${widget.name}\'s current location.'
-                    : 'Location request',
+                ? 'You requested ${widget.name}\'s current location.'
+                : 'Location request',
             style: TextStyle(color: WebsColors.textDark(context)),
           ),
           const SizedBox(height: 10),
@@ -871,10 +913,7 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  Widget _buildLocationRequestStatus(
-    LocationRequest request,
-    bool isIncoming,
-  ) {
+  Widget _buildLocationRequestStatus(LocationRequest request, bool isIncoming) {
     switch (request.status) {
       case LocationRequestStatus.pending:
         if (isIncoming) {
@@ -997,9 +1036,10 @@ class _ChatScreenState extends State<ChatScreen> {
           Text(
             message.replySender ?? '',
             style: const TextStyle(
-                color: WebsColors.primaryGreen,
-                fontWeight: FontWeight.bold,
-                fontSize: 12),
+              color: WebsColors.primaryGreen,
+              fontWeight: FontWeight.bold,
+              fontSize: 12,
+            ),
           ),
           const SizedBox(height: 1),
           Row(
@@ -1018,7 +1058,9 @@ class _ChatScreenState extends State<ChatScreen> {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                      fontSize: 12, color: textColor.withValues(alpha: 0.8)),
+                    fontSize: 12,
+                    color: textColor.withValues(alpha: 0.8),
+                  ),
                 ),
               ),
             ],
@@ -1030,38 +1072,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _buildBubbleContent(ChatMessage message, Color textColor) {
     if (message.isImage) {
-      final path = message.mediaLocalPath;
-      final hasFile = path != null && File(path).existsSync();
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: hasFile
-                ? GestureDetector(
-                    onTap: () => _openImage(path),
-                    child: Image.file(
-                      File(path),
-                      width: 220,
-                      fit: BoxFit.cover,
-                    ),
-                  )
-                : Container(
-                    width: 220,
-                    height: 160,
-                    color: Colors.black.withValues(alpha: 0.08),
-                    alignment: Alignment.center,
-                    child: const Icon(Icons.photo, size: 40, color: Colors.grey),
-                  ),
-          ),
-          if (message.text.trim().isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(message.text,
-                style: TextStyle(color: textColor, fontSize: 16)),
-          ],
-        ],
-      );
+      return _buildPhotos([message], textColor);
     }
 
     if (message.isAudio) {
@@ -1073,8 +1084,10 @@ class _ChatScreenState extends State<ChatScreen> {
           children: [
             Icon(Icons.mic, size: 18, color: textColor),
             const SizedBox(width: 6),
-            Text('Voice message',
-                style: TextStyle(color: textColor, fontSize: 15)),
+            Text(
+              'Voice message',
+              style: TextStyle(color: textColor, fontSize: 15),
+            ),
           ],
         );
       }
@@ -1083,19 +1096,15 @@ class _ChatScreenState extends State<ChatScreen> {
         durationMs: message.audioDurationMs,
         accent: WebsColors.primaryGreen,
         textColor: textColor,
+        conversationId: _conversationId,
+        title: message.isMine ? 'You' : _title,
       );
     }
 
-    return Text(
-      message.text,
-      style: TextStyle(color: textColor, fontSize: 16),
-    );
+    return Text(message.text, style: TextStyle(color: textColor, fontSize: 16));
   }
 
-  Widget _buildStatusIcon(
-    MessageStatus status, {
-    required Color color,
-  }) {
+  Widget _buildStatusIcon(MessageStatus status, {required Color color}) {
     switch (status) {
       case MessageStatus.pending:
         return Icon(Icons.schedule, size: 13, color: color);
@@ -1107,11 +1116,7 @@ class _ChatScreenState extends State<ChatScreen> {
         return Icon(Icons.done_all, size: 13, color: color);
 
       case MessageStatus.read:
-        return const Icon(
-          Icons.done_all,
-          size: 13,
-          color: Color(0xFF25D366),
-        );
+        return const Icon(Icons.done_all, size: 13, color: Color(0xFF25D366));
 
       case MessageStatus.failed:
         return const Icon(
@@ -1122,7 +1127,33 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  Widget _buildMessageBubble(ChatMessage message) {
+  /// One photo or several photos together, with the caption under them.
+  Widget _buildPhotos(List<ChatMessage> photos, Color textColor) {
+    final caption = photos.last.text.trim();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        PhotoAlbum(
+          photos: photos,
+          onOpen: (i) => _openPhotos(photos, i),
+          onLongPress: _showMessageActions,
+        ),
+        if (caption.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          SizedBox(
+            width: PhotoAlbum.width,
+            child: Text(
+              caption,
+              style: TextStyle(color: textColor, fontSize: 16),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildMessageBubble(ChatMessage message, {List<ChatMessage>? album}) {
     final isMine = message.isMine;
     final isDark = Theme.of(context).brightness == Brightness.dark;
 
@@ -1136,8 +1167,8 @@ class _ChatScreenState extends State<ChatScreen> {
 
     final timeColor = isMine
         ? (isDark
-            ? Colors.white.withValues(alpha: 0.7)
-            : Colors.black.withValues(alpha: 0.6))
+              ? Colors.white.withValues(alpha: 0.7)
+              : Colors.black.withValues(alpha: 0.6))
         : WebsColors.textLight(context);
 
     return Align(
@@ -1149,18 +1180,23 @@ class _ChatScreenState extends State<ChatScreen> {
             : null,
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          padding: message.isImage
+              ? const EdgeInsets.fromLTRB(4, 4, 4, 6)
+              : const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
           constraints: const BoxConstraints(maxWidth: 300),
           decoration: BoxDecoration(
             color: bubbleColor,
             borderRadius: BorderRadius.circular(18),
           ),
           child: Column(
-            crossAxisAlignment:
-                isMine ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+            crossAxisAlignment: isMine
+                ? CrossAxisAlignment.end
+                : CrossAxisAlignment.start,
             children: [
               if (message.hasReply) _buildReplyHeader(message, textColor),
-              _buildBubbleContent(message, textColor),
+              album != null
+                  ? _buildPhotos(album, textColor)
+                  : _buildBubbleContent(message, textColor),
               const SizedBox(height: 4),
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -1171,15 +1207,37 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                   if (isMine) ...[
                     const SizedBox(width: 5),
-                    _buildStatusIcon(
-                      message.status,
-                      color: timeColor,
-                    ),
+                    _buildStatusIcon(message.status, color: timeColor),
                   ],
                 ],
               ),
             ],
           ),
+        ),
+      ),
+    );
+  }
+
+  /// Round "↓" button while reading older messages; shows how many new
+  /// messages arrived meanwhile.
+  Widget _buildJumpToBottom() {
+    return Positioned(
+      right: 14,
+      bottom: 12,
+      child: Badge(
+        isLabelVisible: _newBelow > 0,
+        label: Text('$_newBelow'),
+        backgroundColor: WebsColors.primaryGreen,
+        child: FloatingActionButton.small(
+          heroTag: 'chat_jump_bottom',
+          tooltip: 'Go to the newest message',
+          onPressed: () {
+            setState(() => _newBelow = 0);
+            _scrollToBottom();
+          },
+          backgroundColor: WebsColors.surface(context),
+          foregroundColor: WebsColors.primaryGreen,
+          child: const Icon(Icons.keyboard_double_arrow_down),
         ),
       ),
     );
@@ -1236,8 +1294,10 @@ class _ChatScreenState extends State<ChatScreen> {
     }
 
     final timeline = <_ChatTimelineItem>[
-      ..._messages.map(
-        (message) => _ChatTimelineItem.message(message),
+      ...groupPhotos(_messages).map(
+        (group) => group.length == 1
+            ? _ChatTimelineItem.message(group.first)
+            : _ChatTimelineItem.album(group),
       ),
       ..._locationRequests.map(
         (request) => _ChatTimelineItem.location(request),
@@ -1257,10 +1317,12 @@ class _ChatScreenState extends State<ChatScreen> {
 
     return ListView.builder(
       controller: _scrollController,
+      reverse:
+          true, // opens at the newest message and stays put while photos load
       padding: const EdgeInsets.only(top: 12, bottom: 12),
       itemCount: timeline.length,
       itemBuilder: (context, index) {
-        final item = timeline[index];
+        final item = timeline[timeline.length - 1 - index];
 
         switch (item.kind) {
           case _ChatTimelineKind.message:
@@ -1274,12 +1336,20 @@ class _ChatScreenState extends State<ChatScreen> {
               ),
             );
 
+          case _ChatTimelineKind.album:
+            final photos = item.album!;
+            return RepaintBoundary(
+              child: _SwipeToReply(
+                itemKey: photos.first.localId,
+                onReply: () => _startReply(photos.last),
+                child: _buildMessageBubble(photos.last, album: photos),
+              ),
+            );
+
           case _ChatTimelineKind.location:
             final request = item.location!;
 
-            return RepaintBoundary(
-              child: _buildLocationRequestCard(request),
-            );
+            return RepaintBoundary(child: _buildLocationRequestCard(request));
         }
       },
     );
@@ -1316,14 +1386,18 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                     );
                   },
-                  icon: const Icon(Icons.map_outlined,
-                      color: WebsColors.primaryGreen),
+                  icon: const Icon(
+                    Icons.map_outlined,
+                    color: WebsColors.primaryGreen,
+                  ),
                 ),
                 IconButton(
                   tooltip: 'Send photo',
                   onPressed: _sendingMedia ? null : _pickAndSendImage,
-                  icon: const Icon(Icons.image_outlined,
-                      color: WebsColors.primaryGreen),
+                  icon: const Icon(
+                    Icons.image_outlined,
+                    color: WebsColors.primaryGreen,
+                  ),
                 ),
                 Expanded(
                   child: TextField(
@@ -1334,8 +1408,9 @@ class _ChatScreenState extends State<ChatScreen> {
                     style: TextStyle(color: WebsColors.textDark(context)),
                     decoration: InputDecoration(
                       hintText: 'Message...',
-                      hintStyle:
-                          TextStyle(color: WebsColors.textLight(context)),
+                      hintStyle: TextStyle(
+                        color: WebsColors.textLight(context),
+                      ),
                       filled: true,
                       fillColor: WebsColors.softGreen(context),
                       border: OutlineInputBorder(
@@ -1345,10 +1420,14 @@ class _ChatScreenState extends State<ChatScreen> {
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(24),
                         borderSide: const BorderSide(
-                            color: WebsColors.primaryGreen, width: 2),
+                          color: WebsColors.primaryGreen,
+                          width: 2,
+                        ),
                       ),
                       contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 18, vertical: 12),
+                        horizontal: 18,
+                        vertical: 12,
+                      ),
                     ),
                     onSubmitted: (_) => _sendMessage(),
                   ),
@@ -1374,22 +1453,32 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Widget _buildRecordingBar() {
     final m = _recordElapsed.inMinutes.remainder(60).toString();
-    final sec =
-        _recordElapsed.inSeconds.remainder(60).toString().padLeft(2, '0');
+    final sec = _recordElapsed.inSeconds
+        .remainder(60)
+        .toString()
+        .padLeft(2, '0');
     return SafeArea(
       child: Padding(
         padding: const EdgeInsets.fromLTRB(12, 8, 8, 8),
         child: Row(
           children: [
-            const Icon(Icons.fiber_manual_record, color: Colors.redAccent, size: 16),
+            const Icon(
+              Icons.fiber_manual_record,
+              color: Colors.redAccent,
+              size: 16,
+            ),
             const SizedBox(width: 8),
-            Text('Recording  $m:$sec',
-                style: TextStyle(color: WebsColors.textDark(context))),
+            Text(
+              'Recording  $m:$sec',
+              style: TextStyle(color: WebsColors.textDark(context)),
+            ),
             const Spacer(),
             TextButton(
               onPressed: _cancelRecording,
-              child: const Text('Cancel',
-                  style: TextStyle(color: Colors.redAccent)),
+              child: const Text(
+                'Cancel',
+                style: TextStyle(color: Colors.redAccent),
+              ),
             ),
             IconButton(
               tooltip: 'Send voice message',
@@ -1424,9 +1513,10 @@ class _ChatScreenState extends State<ChatScreen> {
                 Text(
                   r.isMine ? 'You' : widget.name,
                   style: const TextStyle(
-                      color: WebsColors.primaryGreen,
-                      fontWeight: FontWeight.bold,
-                      fontSize: 12),
+                    color: WebsColors.primaryGreen,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
                 ),
                 const SizedBox(height: 2),
                 Row(
@@ -1444,7 +1534,9 @@ class _ChatScreenState extends State<ChatScreen> {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: TextStyle(
-                            color: WebsColors.textLight(context), fontSize: 13),
+                          color: WebsColors.textLight(context),
+                          fontSize: 13,
+                        ),
                       ),
                     ),
                   ],
@@ -1461,20 +1553,31 @@ class _ChatScreenState extends State<ChatScreen> {
     );
   }
 
-  void _openImage(String path) {
+  void _openPhotos(List<ChatMessage> photos, int index) {
     Navigator.of(context).push(
       MaterialPageRoute(
-        builder: (_) => Scaffold(
-          backgroundColor: Colors.black,
-          appBar: AppBar(
-            backgroundColor: Colors.black,
-            iconTheme: const IconThemeData(color: Colors.white),
-          ),
-          body: Center(
-            child: InteractiveViewer(
-              child: Image.file(File(path)),
-            ),
-          ),
+        builder: (_) => PhotoViewer(
+          photos: photos,
+          initial: index,
+          senderLabel: (m) => m.isMine ? 'You' : _title,
+        ),
+      ),
+    );
+  }
+
+  void _openProfile() {
+    Navigator.of(context).push(
+      MaterialPageRoute(
+        builder: (profileContext) => ContactProfileScreen(
+          currentUserId: widget.currentUserId,
+          userId: widget.userId,
+          name: _title,
+          phoneNumber: widget.phoneNumber,
+          profilePhotoUrl: widget.profilePhotoUrl,
+          registeredName: widget.registeredName,
+          isSavedContact: widget.isSavedContact || _savedToContacts,
+          onMessage: () =>
+              Navigator.of(profileContext).pop(), // back to this chat
         ),
       ),
     );
@@ -1485,9 +1588,8 @@ class _ChatScreenState extends State<ChatScreen> {
   // ===================================================================
 
   Widget _buildAppBarSubtitle(Color color) {
-    final label = _presence?.statusLabel(
-          isTypingHere: _remoteIsTyping,
-        ) ??
+    final label =
+        _presence?.statusLabel(isTypingHere: _remoteIsTyping) ??
         widget.phoneNumber;
 
     final isTyping = _remoteIsTyping;
@@ -1499,9 +1601,7 @@ class _ChatScreenState extends State<ChatScreen> {
       style: TextStyle(
         fontSize: 12,
         fontStyle: isTyping ? FontStyle.italic : FontStyle.normal,
-        color: isTyping
-            ? WebsColors.primaryGreen
-            : color,
+        color: isTyping ? WebsColors.primaryGreen : color,
       ),
     );
   }
@@ -1561,9 +1661,9 @@ class _ChatScreenState extends State<ChatScreen> {
 
   void _snack(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   /// Bar above the message box: who this is and a Save button.
@@ -1651,41 +1751,48 @@ class _ChatScreenState extends State<ChatScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Row(
-          children: [
-            CachedAvatar(
-              photoUrl: widget.profilePhotoUrl,
-              // A number would show "+" as the initial; use the name
-              // they registered with instead.
-              fallbackInitial: (widget.registeredName?.trim().isNotEmpty ?? false)
-                  ? widget.registeredName!.trim()
-                  : (_title.isNotEmpty ? _title : '?'),
-              radius: 20,
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  Text(
-                    _title,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      color: appBarTextColor,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                  _buildAppBarSubtitle(appBarSubTextColor),
-                ],
+        titleSpacing: 0,
+        title: InkWell(
+          onTap: _openProfile, // tap the name or photo to see their profile
+          borderRadius: BorderRadius.circular(12),
+          child: Row(
+            children: [
+              CachedAvatar(
+                photoUrl: widget.profilePhotoUrl,
+                // A number would show "+" as the initial; use the name
+                // they registered with instead.
+                fallbackInitial:
+                    (widget.registeredName?.trim().isNotEmpty ?? false)
+                    ? widget.registeredName!.trim()
+                    : (_title.isNotEmpty ? _title : '?'),
+                radius: 20,
               ),
-            ),
-          ],
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      _title,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        color: appBarTextColor,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    _buildAppBarSubtitle(appBarSubTextColor),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       body: Column(
         children: [
+          NowPlayingBar(hideForConversation: _conversationId),
           Expanded(
             child: _isLoading
                 ? const Center(
@@ -1693,7 +1800,12 @@ class _ChatScreenState extends State<ChatScreen> {
                       color: WebsColors.primaryGreen,
                     ),
                   )
-                : _buildChatContent(),
+                : Stack(
+                    children: [
+                      Positioned.fill(child: _buildChatContent()),
+                      if (!_atBottom) _buildJumpToBottom(),
+                    ],
+                  ),
           ),
           if (_showSaveContactBar) _buildSaveContactBar(),
           _buildComposer(),
@@ -1707,25 +1819,37 @@ class _ChatScreenState extends State<ChatScreen> {
 // Timeline helpers
 // ===================================================================
 
-enum _ChatTimelineKind { message, location }
+enum _ChatTimelineKind { message, album, location }
 
 class _ChatTimelineItem {
   final _ChatTimelineKind kind;
   final ChatMessage? message;
+  final List<ChatMessage>? album;
   final LocationRequest? location;
 
   const _ChatTimelineItem.message(this.message)
-      : kind = _ChatTimelineKind.message,
-        location = null;
+    : kind = _ChatTimelineKind.message,
+      album = null,
+      location = null;
+
+  /// Several photos sent together, shown as one grid.
+  const _ChatTimelineItem.album(this.album)
+    : kind = _ChatTimelineKind.album,
+      message = null,
+      location = null;
 
   const _ChatTimelineItem.location(this.location)
-      : kind = _ChatTimelineKind.location,
-        message = null;
+    : kind = _ChatTimelineKind.location,
+      album = null,
+      message = null;
 
   DateTime? get timestamp {
     switch (kind) {
       case _ChatTimelineKind.message:
         return message?.createdAt;
+
+      case _ChatTimelineKind.album:
+        return album?.first.createdAt;
 
       case _ChatTimelineKind.location:
         return location?.createdAt;
