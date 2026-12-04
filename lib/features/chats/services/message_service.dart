@@ -4,6 +4,7 @@ import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 import '../../../core/errors/api_exception.dart';
+import '../../../core/errors/friendly_error.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/storage/auth_storage.dart';
@@ -184,7 +185,9 @@ class MessageService {
 
     if (streamed.statusCode < 200 || streamed.statusCode >= 300) {
       throw ApiException(
-        'Could not upload media (${streamed.statusCode}).',
+        streamed.statusCode == 413
+            ? defaultMessageFor(413)
+            : 'Could not send the photo or voice note. Please try again.',
         statusCode: streamed.statusCode,
       );
     }

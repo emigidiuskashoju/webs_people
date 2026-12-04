@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import '../../../core/background/background_location_service.dart';
 import '../../../core/cache/profile_photo_cache.dart';
 import '../../../core/errors/api_exception.dart';
+import '../../../core/errors/friendly_error.dart';
 import '../../../core/network/api_client.dart';
 import '../../../core/network/api_endpoints.dart';
 import '../../../core/notifications/fcm_service.dart';
@@ -113,7 +114,7 @@ class AuthService {
     final message = response['message'];
 
     if (message is String && message.trim().isNotEmpty) {
-      throw ApiException(message.trim());
+      throw ApiException(friendlyServerMessage(message, null));
     }
 
     throw const ApiException('Email verification was not completed.');

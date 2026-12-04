@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 
 import '../errors/api_exception.dart';
+import '../errors/friendly_error.dart';
 import 'api_endpoints.dart';
 
 class ApiClient {
@@ -236,8 +237,7 @@ class ApiClient {
       return data ?? {};
     }
 
-    String message =
-        'Something went wrong.';
+    String message = '';
 
     if (data is Map<String, dynamic>) {
       if (data['message'] is String) {
@@ -264,7 +264,8 @@ class ApiClient {
     }
 
     throw ApiException(
-      message,
+      // never show database errors or code to people
+      friendlyServerMessage(message, response.statusCode),
       statusCode:
           response.statusCode,
     );
