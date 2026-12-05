@@ -3,23 +3,30 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../../core/theme/webs_colors.dart';
 import '../models/app_release_info.dart';
+import '../services/app_update_service.dart';
 
+/// Opens the smallest APK made for this phone (falls back to the full one).
+Future<void> openReleaseDownload(AppReleaseInfo release) async {
+  final uri = Uri.tryParse(release.urlFor(currentAbi()));
+  if (uri == null) return;
+  try {
+    await launchUrl(uri, mode: LaunchMode.externalApplication);
+  } catch (_) {}
+}
+
+/// "18 MB download" (empty when the server didn't send a size)
+String downloadSizeText(AppReleaseInfo release) {
+  final mb = release.sizeFor(currentAbi());
+  return mb == null ? '' : '${mb.toStringAsFixed(mb < 10 ? 1 : 0)} MB download';
+}
+
+/// Full-screen page for an important (critical) update.
 class UpdateRequiredScreen extends StatelessWidget {
   final AppReleaseInfo release;
 
-  const UpdateRequiredScreen({
-    super.key,
-    required this.release,
-  });
+  const UpdateRequiredScreen({super.key, required this.release});
 
-  Future<void> _openDownload() async {
-    final uri = Uri.tryParse(release.downloadUrl);
-    if (uri == null) return;
-
-    try {
-      await launchUrl(uri, mode: LaunchMode.externalApplication);
-    } catch (_) {}
-  }
+  Future<void> _openDownload() => openReleaseDownload(release);
 
   @override
   Widget build(BuildContext context) {
@@ -106,10 +113,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                   icon: const Icon(Icons.download),
                   label: const Text(
                     'Update now',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.w600,
-                    ),
+                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   style: FilledButton.styleFrom(
                     backgroundColor: WebsColors.primaryGreen,
@@ -121,6 +125,18 @@ class UpdateRequiredScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
+              if (downloadSizeText(release).isNotEmpty) ...[
+                Text(
+                  downloadSizeText(release),
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w600,
+                    color: WebsColors.textDark(context),
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 4),
+              ],
               Text(
                 'You will not lose any messages when you update.',
                 style: TextStyle(

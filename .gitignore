@@ -45,3 +45,6 @@ app.*.map.json
 /android/app/release
 android/app/google-services.json 
 ios/Runner/GoogleService-Info.plist 
+
+# server login used by tools/upload_apk.sh
+.webs_server
