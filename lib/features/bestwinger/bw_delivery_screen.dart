@@ -12,7 +12,8 @@ import '../../core/map/map_style_preference.dart';
 import '../../core/map/mapbox_tile_layer.dart';
 import '../../core/theme/webs_colors.dart';
 import '../map/widgets/map_style_sheet.dart';
-import '../map/widgets/photo_marker.dart';
+import '../map/services/route_follower.dart';
+import '../map/widgets/person_pin.dart';
 import '../map/widgets/route_flow_dots.dart';
 import 'bw_api.dart';
 import 'bw_saved_deliveries.dart';
@@ -48,7 +49,7 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
   static const Color _courierFill = Color(0xFFFFF8E1);
   static const Color _orange = Color(0xFFFF6B00);
   static const Color _navy = Color(0xFF0F2B5B);
-  static const double _pin = 44;
+  static const double _pin = 40;
   static const LatLng _darEsSalaam = LatLng(-6.7924, 39.2083);
 
   final MapController _map = MapController();
@@ -71,13 +72,17 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
   DateTime _lastSent = DateTime(2000);
   String? _gpsNote;
 
-  // Road route (re-requested only after moving 150 m or after a minute)
+  // Road route: the full road from the router, and the part still to
+  // travel (between the seller's pin and the buyer's) that is drawn.
+  // A new road is fetched only when someone leaves it.
+  List<LatLng> _routeFull = const [];
+  double? _routeFullSeconds;
+  int _offRouteFixes = 0;
+  bool _routeLoading = false;
   List<LatLng> _route = const [];
   double? _routeMeters;
   double? _routeSeconds;
   bool _routeRoad = false;
-  LatLng? _routeFrom;
-  LatLng? _routeTo;
   DateTime _routeAt = DateTime(2000);
 
   bool get _sharing => _gps != null;
@@ -159,6 +164,11 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
     }
   }
 
+  /// Keeps the road between the seller and the buyer in step with them:
+  /// the part already travelled disappears (the line starts at the
+  /// seller's pin), and a new road is fetched when the seller takes
+  /// another way (2 GPS fixes away from it, or far at once) or the buyer
+  /// moves off it.
   Future<void> _updateRoute() async {
     if (_order == null) return;
     final from = _courier?.point ?? _shop.point;
@@ -167,13 +177,33 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
       if (_route.isNotEmpty) setState(() => _route = const []);
       return;
     }
-    final stale = _routeFrom == null ||
-        _distance(_routeFrom!, from) > 150 ||
-        _distance(_routeTo!, to) > 30 ||
-        DateTime.now().difference(_routeAt).inSeconds > 60;
-    if (!stale) return;
-    _routeFrom = from;
-    _routeTo = to;
+
+    if (_routeFull.length >= 2 && _routeRoad) {
+      final start = RouteFollower.snap(_routeFull, from)!;
+      final end = RouteFollower.snap(_routeFull, to)!;
+      final offLimit = RouteFollower.offRouteLimit(null);
+      _offRouteFixes = start.offMeters > offLimit ? _offRouteFixes + 1 : 0;
+      final needNewRoad = _offRouteFixes >= 2 || start.offMeters > 150 || end.offMeters > offLimit;
+
+      if (!needNewRoad) {
+        final left = RouteFollower.between(_routeFull, start, end);
+        final meters = RouteFollower.lengthMeters(left);
+        final total = RouteFollower.lengthMeters(_routeFull);
+        setState(() {
+          _route = left;
+          _routeMeters = meters;
+          _routeSeconds = _routeFullSeconds == null || total <= 0 ? null : _routeFullSeconds! * (meters / total);
+        });
+        return;
+      }
+    }
+    await _fetchRoad(from, to);
+  }
+
+  /// Ask Mapbox for the road (at most every 15 s); a straight line when offline.
+  Future<void> _fetchRoad(LatLng from, LatLng to) async {
+    if (_routeLoading || DateTime.now().difference(_routeAt).inSeconds < 15) return;
+    _routeLoading = true;
     _routeAt = DateTime.now();
 
     var points = [from, to];
@@ -198,9 +228,14 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
       }
     } catch (_) {
       // Offline: keep the straight line
+    } finally {
+      _routeLoading = false;
     }
     if (!mounted) return;
+    _offRouteFixes = 0;
     setState(() {
+      _routeFull = points;
+      _routeFullSeconds = seconds;
       _route = points;
       _routeMeters = meters;
       _routeSeconds = seconds;
@@ -215,11 +250,13 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
     await MapStylePreference.save(picked);
   }
 
+  // Round pins: the centre of the circle is the exact position, so the
+  // road runs into the middle of the pin from any direction.
   Marker _pinAt(LatLng point, Widget child) => Marker(
         point: point,
-        width: _pin,
-        height: _pin * 1.25,
-        alignment: Alignment.topCenter, // the tail tip sits on the point
+        width: PersonPin.boxFor(_pin),
+        height: PersonPin.boxFor(_pin),
+        alignment: Alignment.center,
         child: child,
       );
 
@@ -231,22 +268,23 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
     if (shop.point != null) {
       markers.add(_pinAt(
         shop.point!,
-        PhotoMarker(photoUrl: shop.photoUrl, fallbackInitial: shop.name, ringColor: _shopRing, fillColor: _shopFill, size: _pin),
+        PersonPin(photoUrl: shop.photoUrl, fallbackInitial: shop.name, ringColor: _shopRing, fillColor: _shopFill, size: _pin),
       ));
     }
     if (buyer.point != null) {
       markers.add(_pinAt(
         buyer.point!,
-        const PhotoMarker(fallbackInitial: '📍', ringColor: _buyerRing, fillColor: _buyerFill, size: _pin),
+        PersonPin(fallbackInitial: '📍', ringColor: _buyerRing, fillColor: _buyerFill, size: _pin, live: buyer.live),
       ));
     }
     if (courier?.point != null) {
-      final pin = PhotoMarker(
+      final pin = PersonPin(
         photoUrl: courier!.photoUrl,
         fallbackInitial: courier.photoUrl == null ? '🚚' : courier.name,
         ringColor: _courierRing,
         fillColor: _courierFill,
         size: _pin,
+        live: courier.live,
       );
       markers.add(_pinAt(courier.point!, courier.live ? pin : Opacity(opacity: 0.6, child: pin)));
     }
@@ -469,9 +507,20 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
           ),
           children: [
             MapboxTileLayer.forStyle(_style),
+            // The road still to travel, drawn like a road: dark edges, light middle
             if (_route.length >= 2)
               PolylineLayer(
-                polylines: [Polyline(points: _route, strokeWidth: 6, color: WebsColors.primaryGreen)],
+                polylines: [
+                  Polyline(
+                    points: _route,
+                    strokeWidth: 7,
+                    color: const Color(0xFFA5D6A7),
+                    borderStrokeWidth: 3,
+                    borderColor: const Color(0xFF1B5E20),
+                    strokeCap: StrokeCap.round,
+                    strokeJoin: StrokeJoin.round,
+                  ),
+                ],
               ),
             // Golden dots flowing towards the buyer, like the Webs route
             if (_route.length >= 2) RouteFlowDotsLayer(route: _route),

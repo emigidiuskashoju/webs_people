@@ -28,9 +28,10 @@ import 'widgets/destination_route_bar.dart';
 import 'widgets/location_ticker.dart';
 import 'widgets/map_style_sheet.dart';
 import 'widgets/pair_marker.dart';
-import 'widgets/photo_marker.dart';
 import 'widgets/place_search_card.dart';
 import 'widgets/route_flow_dots.dart';
+import 'widgets/person_pin.dart';
+import 'services/route_follower.dart';
 
 class MapScreen extends StatefulWidget {
   final int currentUserId;
@@ -58,25 +59,16 @@ class _MapScreenState extends State<MapScreen> {
   static const double _maxAcceptableAccuracyMeters = 100.0;
 
   // ------------------------------------------------------------
-  // Marker geometry (unchanged from the marker-drift fix)
+  // Marker geometry
   // ------------------------------------------------------------
-  // PhotoMarker draws its own tail (25% of the circle), so the
-  // marker box must be exactly circle + tail. Its bottom edge is the
-  // tail tip, and that tip must sit exactly on the GPS point.
-  //
-  // In flutter_map 8, Marker.alignment says where the WHOLE widget
-  // goes relative to the point: Alignment.topCenter = "widget sits
-  // above the point", so the bottom (the tip) touches the point.
-  // Alignment.bottomCenter would put the widget BELOW the point —
-  // the tip lands ~55 px south of the real location, and because
-  // 55 px covers a different ground distance at each zoom level, the
-  // pin seems to slide around while zooming and misses the route.
-  static const Alignment _pinAlignment = Alignment.topCenter;
-  static const double _pinCircleDiameter = 44.0;
-  static const double _pinTailHeight = _pinCircleDiameter * 0.25;
-  static const double _pinBoxWidth = _pinCircleDiameter;
-  static const double _pinBoxHeight =
-      _pinCircleDiameter + _pinTailHeight;
+  // Round pins (PersonPin): the CENTRE of the circle is the exact
+  // position, so the route line runs into the middle of the pin from
+  // any direction, at any zoom or map rotation. (The old teardrop's
+  // tip could point away from the road.)
+  static const Alignment _pinAlignment = Alignment.center;
+  static const double _pinCircleDiameter = 40.0;
+  static final double _pinBoxWidth = PersonPin.boxFor(_pinCircleDiameter);
+  static final double _pinBoxHeight = _pinBoxWidth;
 
   // Pin colors
   static const Color _meRing = Color(0xFFD4AF37);
@@ -126,6 +118,12 @@ class _MapScreenState extends State<MapScreen> {
 
   Place? _activeDestination;
   List<LatLng> _destinationRouteGeometry = <LatLng>[];
+  // Full road to the destination (what's drawn is the part still ahead).
+  List<LatLng> _destinationRouteFull = <LatLng>[];
+  double? _destinationTotalMeters;
+  double? _destinationTotalSeconds;
+  DateTime? _lastDestinationRouteAt;
+  int _destOffRouteFixes = 0;
   // Up to two alternative routes, shown faintly behind the main one.
   List<List<LatLng>> _alternativeRoutes = <List<LatLng>>[];
   double? _destinationRemainingMeters;
@@ -167,7 +165,12 @@ class _MapScreenState extends State<MapScreen> {
 
   LocationRequest? _activeRequest;
   List<RoutePoint> _routePoints = [];
+  // Route to the other person: the full road from the router, and the
+  // part still to travel (between the two pins) that is drawn.
+  List<LatLng> _routeFull = [];
   List<LatLng> _routeGeometry = [];
+  DateTime? _lastOtherRouteAt;
+  int _otherOffRouteFixes = 0;
   bool _otherRouteLoading = false;
 
   Timer? _customRouteTimer;
@@ -347,7 +350,8 @@ class _MapScreenState extends State<MapScreen> {
 
     _updateTickerFromPosition(position);
     _updateCustomRouteProgress(location);
-    _trimDestinationRoute(location);
+    _trimDestinationRoute(location, position.accuracy);
+    _updateOtherRoute();
 
     final request = _activeRequest;
     if (request == null || !request.isAccepted) return;
@@ -577,7 +581,7 @@ class _MapScreenState extends State<MapScreen> {
   /// the active destination. Called:
   ///   - automatically after the user picks a destination
   ///   - manually by the "Reroute" button
-  Future<void> _buildDestinationRoute({bool force = false}) async {
+  Future<void> _buildDestinationRoute({bool force = false, bool auto = false}) async {
     final destination = _activeDestination;
     final origin = _currentLocation;
     if (destination == null || origin == null) return;
@@ -594,7 +598,7 @@ class _MapScreenState extends State<MapScreen> {
     // When called as a manual reroute (force == true and we
     // already have a route), light up the button spinner so the
     // user gets immediate feedback.
-    final isManualReroute = force && _destinationRouteGeometry.isNotEmpty;
+    final isManualReroute = force && !auto && _destinationRouteGeometry.isNotEmpty;
 
     if (isManualReroute && mounted) {
       setState(() => _destinationRerouting = true);
@@ -614,15 +618,21 @@ class _MapScreenState extends State<MapScreen> {
       }
 
       setState(() {
+        _destinationRouteFull = plan.main.geometry;
         _destinationRouteGeometry = plan.main.geometry;
-        _alternativeRoutes = plan.alternatives;
+        _alternativeRoutes = auto ? <List<LatLng>>[] : plan.alternatives;
         _destinationRemainingMeters = plan.main.distanceMeters;
         _destinationRemainingSeconds = plan.main.durationSeconds;
+        _destinationTotalMeters = plan.main.distanceMeters;
+        _destinationTotalSeconds = plan.main.durationSeconds;
         _lastRouteOrigin = origin;
+        _lastDestinationRouteAt = DateTime.now();
+        _destOffRouteFixes = 0;
         _destinationRerouting = false;
       });
 
-      if (plan.main.geometry.length >= 2) {
+      // Don't move the map when the route changed by itself on the way
+      if (!auto && plan.main.geometry.length >= 2) {
         final bounds = LatLngBounds.fromPoints(plan.main.geometry);
         _mapController.fitCamera(
           CameraFit.bounds(
@@ -636,50 +646,39 @@ class _MapScreenState extends State<MapScreen> {
     }
   }
 
-  void _trimDestinationRoute(LatLng currentPosition) {
-    if (_destinationRouteGeometry.length < 2) return;
+  /// While going to a destination: only the road still ahead is drawn
+  /// (it starts exactly at my pin), and a new road is fetched by itself
+  /// when I take another way.
+  void _trimDestinationRoute(LatLng currentPosition, [double? accuracy]) {
+    if (_destinationRouteFull.length < 2 || _activeDestination == null) return;
 
-    double bestDistance = double.infinity;
-    int bestIndex = 0;
+    final mine = RouteFollower.snap(_destinationRouteFull, currentPosition)!;
+    final offRoad = mine.offMeters > RouteFollower.offRouteLimit(accuracy);
+    _destOffRouteFixes = offRoad ? _destOffRouteFixes + 1 : 0;
 
-    for (int i = 0; i < _destinationRouteGeometry.length; i++) {
-      final d = const Distance().as(
-        LengthUnit.Meter,
-        currentPosition,
-        _destinationRouteGeometry[i],
-      );
-      if (d < bestDistance) {
-        bestDistance = d;
-        bestIndex = i;
+    if (_destOffRouteFixes >= 2 || mine.offMeters > 150) {
+      final last = _lastDestinationRouteAt;
+      if (!_destinationRerouting &&
+          (last == null || DateTime.now().difference(last) >= const Duration(seconds: 15))) {
+        _lastDestinationRouteAt = DateTime.now();
+        _buildDestinationRoute(force: true, auto: true);
       }
+      return;
     }
+    if (offRoad) return;   // one odd GPS fix: wait for the next one
 
-    if (bestDistance > 50) return;
-    if (bestIndex == 0) return;
-
-    final remaining = _destinationRouteGeometry.sublist(bestIndex);
-
-    double remainingDistance = 0;
-    for (int i = 0; i < remaining.length - 1; i++) {
-      remainingDistance += const Distance().as(
-        LengthUnit.Meter,
-        remaining[i],
-        remaining[i + 1],
-      );
-    }
-
-    final totalOriginal = _destinationRemainingMeters ?? 0;
-    final speedFactor =
-        totalOriginal > 0 ? (remainingDistance / totalOriginal) : 1.0;
+    final remaining = RouteFollower.between(_destinationRouteFull, mine);
+    final remainingDistance = RouteFollower.lengthMeters(remaining);
+    final total = _destinationTotalMeters ?? 0;
+    final share = total > 0 ? (remainingDistance / total).clamp(0.0, 1.0) : 1.0;
 
     setState(() {
       _destinationRouteGeometry = remaining;
       _destinationRemainingMeters = remainingDistance;
-      _destinationRemainingSeconds =
-          (_destinationRemainingSeconds ?? 0) * speedFactor;
+      _destinationRemainingSeconds = (_destinationTotalSeconds ?? 0) * share;
       // Once the user is actually moving along the main route, drop
       // the faint alternatives so the map stays clean (like Google).
-      _alternativeRoutes = <List<LatLng>>[];
+      if (mine.alongMeters > 30) _alternativeRoutes = <List<LatLng>>[];
     });
   }
 
@@ -688,6 +687,9 @@ class _MapScreenState extends State<MapScreen> {
     setState(() {
       _activeDestination = null;
       _destinationRouteGeometry = <LatLng>[];
+      _destinationRouteFull = <LatLng>[];
+      _destinationTotalMeters = null;
+      _destinationTotalSeconds = null;
       _alternativeRoutes = <List<LatLng>>[];
       _destinationRemainingMeters = null;
       _destinationRemainingSeconds = null;
@@ -831,12 +833,13 @@ class _MapScreenState extends State<MapScreen> {
       _updateOtherTicker();
       _updateCustomRouteProgress(_currentLocation);
 
-      // Only build the connecting route once, or when we don't
-      // have one yet. Manual recalculation is done by the caller
-      // (e.g. after the user taps a route button). We do NOT
-      // auto-rebuild on every refresh anymore.
-      if (_routeGeometry.isEmpty) {
+      // First time: fetch the road. After that, keep it in step:
+      // the part already travelled disappears, and a new road is
+      // fetched when one of us takes another way (_updateOtherRoute).
+      if (_routeFull.isEmpty) {
         await _buildRouteToOtherPerson();
+      } else {
+        _updateOtherRoute();
       }
     } catch (_) {}
   }
@@ -874,11 +877,53 @@ class _MapScreenState extends State<MapScreen> {
           .toList();
 
       if (!mounted) return;
+      _routeFull = points;
+      _lastOtherRouteAt = DateTime.now();
+      _otherOffRouteFixes = 0;
       setState(() => _routeGeometry = points);
+      _updateOtherRoute();
     } catch (_) {
     } finally {
       if (mounted) setState(() => _otherRouteLoading = false);
     }
+  }
+
+  /// Keeps the road to the other person in step with both of you:
+  ///  - only the part still to travel is drawn (from my pin to theirs);
+  ///    the road already behind me disappears
+  ///  - if I take another road (2 GPS fixes in a row away from it, or
+  ///    far away at once), or they do, a new road is fetched
+  ///  - once we meet, the line is gone
+  void _updateOtherRoute() {
+    final me = _currentLocation;
+    final other = _otherLocation;
+    final request = _activeRequest;
+    if (me == null || other == null || request == null || !request.isAccepted) return;
+    if (_routeFull.length < 2) return;
+
+    final mine = RouteFollower.snap(_routeFull, me)!;
+    final theirs = RouteFollower.snap(_routeFull, other)!;
+
+    final iLeftTheRoad = mine.offMeters > RouteFollower.offRouteLimit(_tickerData.accuracyMeters);
+    final theyLeftTheRoad = theirs.offMeters > RouteFollower.offRouteLimit(_otherAccuracy);
+    _otherOffRouteFixes = iLeftTheRoad ? _otherOffRouteFixes + 1 : 0;
+
+    if (_otherOffRouteFixes >= 2 || mine.offMeters > 150 || theyLeftTheRoad) {
+      _rerouteToOtherPerson();
+    }
+
+    final left = RouteFollower.between(_routeFull, mine, theirs);
+    if (!mounted) return;
+    setState(() => _routeGeometry = left);
+  }
+
+  /// A new road, at most every 15 seconds (the free router asks for that).
+  void _rerouteToOtherPerson() {
+    if (_otherRouteLoading) return;
+    final last = _lastOtherRouteAt;
+    if (last != null && DateTime.now().difference(last) < const Duration(seconds: 15)) return;
+    _lastOtherRouteAt = DateTime.now();
+    _buildRouteToOtherPerson();
   }
 
   Future<void> _loadSharedCustomRoute({bool silent = false}) async {
@@ -1170,12 +1215,13 @@ class _MapScreenState extends State<MapScreen> {
 
   Widget _buildCurrentLocationMarker() {
     final name = _currentUserName?.trim() ?? '';
-    return PhotoMarker(
+    return PersonPin(
       photoUrl: _currentUserPhotoUrl ?? widget.currentUserPhotoUrl,
       fallbackInitial: name.isNotEmpty ? name : 'Me',
       ringColor: _meRing,
       fillColor: _meFill,
       size: _pinCircleDiameter,
+      live: true,
     );
   }
 
@@ -1186,19 +1232,20 @@ class _MapScreenState extends State<MapScreen> {
 
     // Fresh = bright green. 5+ min old = faded. 1h+ old = grey ring,
     // so nobody mistakes an old position for a live one.
-    final marker = PhotoMarker(
+    final marker = PersonPin(
       photoUrl: widget.otherUserPhotoUrl,
       fallbackInitial: widget.name,
       ringColor: isVeryOld ? Colors.grey.shade600 : _otherRing,
       fillColor: isVeryOld ? Colors.grey.shade200 : _otherFill,
       size: _pinCircleDiameter,
+      live: !isStale,
     );
 
     return isStale ? Opacity(opacity: 0.6, child: marker) : marker;
   }
 
   Widget _buildDestinationMarker() {
-    return const PhotoMarker(
+    return const PersonPin(
       photoUrl: null,
       fallbackInitial: '🚩',
       ringColor: _destRing,
@@ -2161,15 +2208,32 @@ class _MapScreenState extends State<MapScreen> {
               children: [
                 MapboxTileLayer.forStyle(_mapStyle),
 
-                if (_routeGeometry.length >= 2)
+                // Road to the other person, drawn like a road (dark edges,
+                // light middle), only the part still to travel.
+                if (_routeGeometry.length >= 2 &&
+                    _activeRequest != null &&
+                    _activeRequest!.isAccepted)
                   PolylineLayer(
                     polylines: [
                       Polyline(
                         points: _routeGeometry,
-                        strokeWidth: 5,
-                        color: WebsColors.primaryGreen,
+                        strokeWidth: 7,
+                        color: const Color(0xFFA5D6A7),
+                        borderStrokeWidth: 3,
+                        borderColor: const Color(0xFF1B5E20),
+                        strokeCap: StrokeCap.round,
+                        strokeJoin: StrokeJoin.round,
                       ),
                     ],
+                  ),
+                if (_routeGeometry.length >= 2 &&
+                    _activeRequest != null &&
+                    _activeRequest!.isAccepted)
+                  RouteFlowDotsLayer(
+                    route: _routeGeometry,
+                    dotCount: _routeDotCount,
+                    pixelsPerSecond: _routeDotPixelsPerSecond,
+                    color: const Color(0xFFFFC107),
                   ),
 
                 if (_customRouteRemainingPoints.length >= 2)
@@ -2203,14 +2267,17 @@ class _MapScreenState extends State<MapScreen> {
                     ],
                   ),
 
-                // Main route: deep blue.
+                // Main route to a destination: a blue road, only the
+                // part still ahead.
                 if (_destinationRouteGeometry.length >= 2)
                   PolylineLayer(
                     polylines: [
                       Polyline(
                         points: _destinationRouteGeometry,
-                        strokeWidth: 6,
-                        color: const Color(0xFF0D47A1),
+                        strokeWidth: 7,
+                        color: const Color(0xFF90CAF9),
+                        borderStrokeWidth: 3,
+                        borderColor: const Color(0xFF0D47A1),
                         strokeCap: StrokeCap.round,
                         strokeJoin: StrokeJoin.round,
                       ),
@@ -2253,7 +2320,7 @@ class _MapScreenState extends State<MapScreen> {
                         point: togetherPoint,
                         width: pairSize.width,
                         height: pairSize.height,
-                        alignment: _pinAlignment,
+                        alignment: Alignment.topCenter,   // tail tip on the point
                         child: _buildTogetherMarker(),
                       ),
                     if (_currentLocation != null && togetherPoint == null)
