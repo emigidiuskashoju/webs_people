@@ -14,6 +14,9 @@ import '../../devices/services/device_service.dart';
 import '../../location/services/location_tracking_service.dart';
 
 class AuthService {
+  // Given by the server after the email code is correct; sent with the new PIN.
+  static String? _setupToken;
+
   final ApiClient _apiClient;
   final AuthStorage _storage;
   final SavedAccountStorage _savedAccountStorage;
@@ -109,7 +112,12 @@ class AuthService {
 
     final verified = response['verified'];
 
-    if (verified == true) return true;
+    if (verified == true) {
+      // one-time key: only this phone may set the PIN next
+      final key = response['setup_token'];
+      _setupToken = key is String && key.isNotEmpty ? key : null;
+      return true;
+    }
 
     final message = response['message'];
 
@@ -142,6 +150,7 @@ class AuthService {
         'email': email.trim().toLowerCase(),
         'password': password,
         'password_confirmation': passwordConfirmation,
+        if (_setupToken != null) 'setup_token': _setupToken,
       },
     );
 
