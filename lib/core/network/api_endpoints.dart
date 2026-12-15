@@ -29,6 +29,10 @@ class ApiEndpoints {
   static const String logout =
       '/auth/logout';
 
+  // Deletes the whole account (PIN asked again).
+  static const String account =
+      '/account';
+
   static const String me =
       '/auth/me';
 

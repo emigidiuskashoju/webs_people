@@ -1,4 +1,9 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import '../../core/errors/api_exception.dart';
+import '../auth/services/auth_service.dart';
 
 import '../../core/notifications/notification_preferences.dart';
 import '../../core/storage/auth_storage.dart';
@@ -171,14 +176,32 @@ class _SettingsScreenState extends State<SettingsScreen> {
             subtitle: 'Information about Webs',
             onTap: _openAbout,
           ),
-          _buildSectionTitle('Development'),
+          _buildSectionTitle('Account'),
           _buildSettingsTile(
-            icon: Icons.developer_mode_outlined,
-            title: 'Reset Test Account',
-            subtitle:
-                'Clear local authentication and return to registration',
-            onTap: _resetTestAccount,
+            icon: Icons.privacy_tip_outlined,
+            title: 'Privacy policy',
+            subtitle: 'How Webs uses your information',
+            onTap: _openPrivacyPolicy,
           ),
+          ListTile(
+            leading: const Icon(Icons.delete_forever_outlined, color: Colors.red),
+            title: const Text(
+              'Delete my account',
+              style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600),
+            ),
+            subtitle: const Text('Delete your account and all its data'),
+            onTap: _deleteAccount,
+          ),
+          if (kDebugMode) ...[
+            _buildSectionTitle('Development'),
+            _buildSettingsTile(
+              icon: Icons.developer_mode_outlined,
+              title: 'Reset Test Account',
+              subtitle:
+                  'Clear local authentication and return to registration',
+              onTap: _resetTestAccount,
+            ),
+          ],
           const SizedBox(height: 24),
         ],
       ),
@@ -338,6 +361,107 @@ class _SettingsScreenState extends State<SettingsScreen> {
   void _openAbout() {
     Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => const AboutWebsPeopleScreen()),
+    );
+  }
+
+  Future<void> _openPrivacyPolicy() async {
+    final uri = Uri.parse('https://webzapp.org/privacy');
+    if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
+      _showComingSoon('Open webzapp.org/privacy in your browser.');
+    }
+  }
+
+  Future<void> _deleteAccount() async {
+    final pinController = TextEditingController();
+    String? error;
+    bool busy = false;
+
+    final deleted = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (dialogContext, setDialogState) => AlertDialog(
+          title: const Text('Delete your account?'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(
+                'Your account, devices, location history, messages, '
+                'connections and sharing will be deleted. This cannot be undone.\n\n'
+                'Type your PIN to confirm.',
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: pinController,
+                obscureText: true,
+                keyboardType: TextInputType.number,
+                maxLength: 4,
+                enabled: !busy,
+                decoration: InputDecoration(
+                  labelText: 'PIN',
+                  errorText: error,
+                  border: const OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: busy ? null : () => Navigator.of(dialogContext).pop(false),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              style: FilledButton.styleFrom(backgroundColor: Colors.red),
+              onPressed: busy
+                  ? null
+                  : () async {
+                      if (pinController.text.trim().length != 4) {
+                        setDialogState(() => error = 'Type your 4-digit PIN');
+                        return;
+                      }
+                      setDialogState(() {
+                        busy = true;
+                        error = null;
+                      });
+                      try {
+                        await AuthService().deleteAccount(pinController.text);
+                        if (dialogContext.mounted) {
+                          Navigator.of(dialogContext).pop(true);
+                        }
+                      } on ApiException catch (e) {
+                        setDialogState(() {
+                          busy = false;
+                          error = e.statusCode == 422 ? 'Wrong PIN' : e.message;
+                        });
+                      } catch (_) {
+                        setDialogState(() {
+                          busy = false;
+                          error = 'Could not delete. Check your internet and try again.';
+                        });
+                      }
+                    },
+              child: busy
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                    )
+                  : const Text('Delete'),
+            ),
+          ],
+        ),
+      ),
+    );
+    pinController.dispose();
+
+    if (deleted != true || !mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Your account was deleted.')),
+    );
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const RegisterScreen()),
+      (route) => false,
     );
   }
 

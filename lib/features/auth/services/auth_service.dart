@@ -351,4 +351,28 @@ class AuthService {
       await _storage.clearToken();
     }
   }
+
+  // ------------------------------------------------------------
+  // DELETE ACCOUNT (Google Play requires this inside the app)
+  // ------------------------------------------------------------
+
+  /// Deletes the account on the server after checking the PIN, then
+  /// clears everything on this phone. Throws ApiException on a wrong PIN.
+  Future<void> deleteAccount(String pin) async {
+    final token = await _storage.getToken();
+    if (token == null || token.isEmpty) {
+      throw const ApiException('You are not signed in.');
+    }
+
+    await _apiClient.delete(
+      ApiEndpoints.account,
+      token: token,
+      body: {'pin': pin.trim()},
+    );
+
+    await ProfilePhotoCache.instance.clear();
+    await ContactsCacheService().clear();
+    await _clearLocalSessionState();
+    await _storage.clearToken();
+  }
 }
