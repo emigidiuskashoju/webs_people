@@ -10,7 +10,6 @@ import '../../../core/notifications/fcm_service.dart';
 import '../../../core/storage/auth_storage.dart';
 import '../../../core/storage/saved_account_storage.dart';
 import '../../chats/services/contacts_cache_service.dart';
-import '../../devices/services/device_service.dart';
 import '../../location/services/location_tracking_service.dart';
 
 class AuthService {
@@ -239,12 +238,6 @@ class AuthService {
       await FcmService.instance.registerTokenNow();
     } catch (_) {}
 
-    try {
-      await DeviceService().registerDevice();
-    } catch (e) {
-      debugPrint('AUTH: device register after login failed: $e');
-    }
-
     final user = response['user'];
 
     if (user is! Map<String, dynamic>) {
@@ -263,12 +256,6 @@ class AuthService {
   Future<void> switchAccount(String newToken) async {
     await _clearLocalSessionState();
     await _storage.saveToken(newToken);
-
-    try {
-      await DeviceService().registerDevice();
-    } catch (e) {
-      debugPrint('AUTH: device register after switch failed: $e');
-    }
 
     try {
       await FcmService.instance.registerTokenNow();

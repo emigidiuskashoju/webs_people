@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-import '../../../app/app_shell.dart';
+import '../../main/main_navigation_screen.dart';
 import '../../../core/errors/api_exception.dart';
 import '../../../core/theme/webs_colors.dart';
 import '../../../shared/widgets/webs_background.dart';
@@ -49,7 +49,7 @@ class _LoginScreenState extends State<LoginScreen> {
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
-          builder: (_) => const WebsAppShell(),
+          builder: (_) => const MainNavigationScreen(),
         ),
         (route) => false,
       );

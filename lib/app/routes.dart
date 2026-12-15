@@ -5,12 +5,8 @@ import '../features/auth/screens/email_verification_screen.dart';
 import '../features/auth/screens/login_screen.dart';
 import '../features/auth/screens/register_screen.dart';
 import '../features/auth/screens/terms_screen.dart';
-import '../features/devices/devices_screen.dart';
-import '../features/finding/finding_screen.dart';
-import '../features/location/location_screen.dart';
-import '../features/lost_mode/lost_mode_screen.dart';
 
-import 'app_shell.dart';
+import '../features/main/main_navigation_screen.dart';
 
 class WebsRoutes {
   // ============================================================
@@ -28,18 +24,10 @@ class WebsRoutes {
   static const String createPassword = '/create-password';
 
   // ============================================================
-  // SECURITY SYSTEM ROUTES
+  // MAIN ROUTES
   // ============================================================
 
   static const String security = '/security';
-
-  static const String devices = '/devices';
-
-  static const String location = '/location';
-
-  static const String lostMode = '/lost-mode';
-
-  static const String finding = '/finding';
 
   static const String profile = '/profile';
 
@@ -118,19 +106,8 @@ class WebsRoutes {
     // SECURITY SYSTEM
     // ----------------------------------------------------------
 
-    security: (_) => const WebsAppShell(),
+    security: (_) => const MainNavigationScreen(),
 
-    // ----------------------------------------------------------
-    // SECURITY SCREENS
-    // ----------------------------------------------------------
-
-    devices: (_) => const DevicesScreen(),
-
-    location: (_) => const LocationScreen(),
-
-    lostMode: (_) => const LostModeScreen(),
-
-    finding: (_) => const FindingScreen(),
   };
 
   // ============================================================
@@ -152,7 +129,7 @@ class WebsRoutes {
 
       case '/':
         return MaterialPageRoute(
-          builder: (_) => const WebsAppShell(),
+          builder: (_) => const MainNavigationScreen(),
           settings: settings,
         );
 

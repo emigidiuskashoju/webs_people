@@ -43,11 +43,7 @@
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Webs uses your location to share it with people you approve.</string>
 
-	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
-	<string>Webs uses your location in the background so that people you have approved can find your phone if it is lost or stolen.</string>
 
-	<key>NSLocationAlwaysUsageDescription</key>
-	<string>Webs uses your location in the background so that people you have approved can find your phone if it is lost or stolen.</string>
 
 	<key>NSMicrophoneUsageDescription</key>
 	<string>Webs needs the microphone so you can record voice messages.</string>
