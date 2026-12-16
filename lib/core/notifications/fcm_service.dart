@@ -263,8 +263,11 @@ class FcmService {
       return;
     }
 
-    final conversationId =
-        data['conversation_id'] as String?;
+    // A location request push carries the chat as `chat_id`, so
+    // tapping it opens that chat with the Accept / Deny card.
+    final conversationId = type == 'location_request'
+        ? data['chat_id'] as String?
+        : data['conversation_id'] as String?;
 
     if (conversationId == null ||
         conversationId.isEmpty) {

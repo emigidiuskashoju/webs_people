@@ -741,11 +741,115 @@ class _ChatScreenState extends State<ChatScreen> {
     }
   }
 
-  Future<void> _acceptLocationRequest(LocationRequest request) async {
+  /// One tap in the top bar: ask this person for their location.
+  /// No code is needed once they have sent us a message.
+  Future<void> _requestLocationFromChat() async {
     if (_isHandlingLocationRequest) return;
+
+    final pending = _locationRequests.any(
+      (r) =>
+          r.requesterId == widget.currentUserId &&
+          (r.isPending || r.isAccepted),
+    );
+    if (pending) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'You already have a location request with this person. '
+            'Look for it in the chat.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Request location'),
+        content: Text(
+          'Ask $_title to share their location with you? '
+          'They will choose Accept or Deny.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Send request'),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !mounted) return;
+
     setState(() => _isHandlingLocationRequest = true);
     try {
-      final updated = await _locationRequestService.acceptRequest(request.id);
+      await _locationRequestService.requestLocationFromUser(widget.userId);
+      if (!mounted) return;
+      await _loadLocationRequests(silent: true);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Location request sent.')),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(_cleanError(e))));
+    } finally {
+      if (mounted) setState(() => _isHandlingLocationRequest = false);
+    }
+  }
+
+  /// Asks how long to share. Sharing stops by itself after that.
+  Future<int?> _pickSharingMinutes() {
+    const choices = <int, String>{
+      15: '15 minutes',
+      30: '30 minutes',
+      60: '1 hour',
+      120: '2 hours',
+      480: '8 hours',
+      1440: '24 hours',
+    };
+    return showModalBottomSheet<int>(
+      context: context,
+      showDragHandle: true,
+      builder: (ctx) => SafeArea(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Padding(
+              padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Text(
+                'Share my location for how long?',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+              ),
+            ),
+            for (final entry in choices.entries)
+              ListTile(
+                leading: const Icon(Icons.timer_outlined),
+                title: Text(entry.value),
+                onTap: () => Navigator.pop(ctx, entry.key),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _acceptLocationRequest(LocationRequest request) async {
+    if (_isHandlingLocationRequest) return;
+    final minutes = await _pickSharingMinutes();
+    if (minutes == null || !mounted) return;
+    setState(() => _isHandlingLocationRequest = true);
+    try {
+      final updated = await _locationRequestService.acceptRequest(
+        request.id,
+        minutes: minutes,
+      );
       if (!mounted) return;
       setState(() {
         _locationRequests = _locationRequests
@@ -1626,7 +1730,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (status != PermissionStatus.granted &&
           status != PermissionStatus.limited) {
         _snack(
-          'Allow Webz to access your contacts in phone Settings to '
+          'Allow Webs to access your contacts in phone Settings to '
           'save this number.',
         );
         return;
@@ -1789,6 +1893,15 @@ class _ChatScreenState extends State<ChatScreen> {
             ],
           ),
         ),
+        actions: [
+          IconButton(
+            tooltip: 'Request location',
+            icon: const Icon(Icons.share_location),
+            onPressed: _isHandlingLocationRequest
+                ? null
+                : _requestLocationFromChat,
+          ),
+        ],
       ),
       body: Column(
         children: [

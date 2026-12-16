@@ -1451,13 +1451,13 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _inviteContact(PhoneContact contact) async {
-    final message = 'Hi ${contact.name}! I am using Webz, a free app for '
+    final message = 'Hi ${contact.name}! I am using Webs, a free app for '
         'private messaging and live location sharing with friends and family. '
-        'With Webz you can:\n'
+        'With Webs you can:\n'
         '- Chat privately with your contacts\n'
         '- Share your live location on the map\n'
-        '- See which of your contacts are already on Webz\n'
-        'Join me on Webz! Download it here: https://webzapp.org/downloads/';
+        '- See which of your contacts are already on Webs\n'
+        'Join me on Webs! Download it here: https://webzapp.org/downloads/';
 
     // Encode manually so spaces become %20, not '+'
     final phone = contact.phoneNumber.replaceAll(RegExp(r'[^\d+]'), '');

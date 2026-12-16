@@ -62,14 +62,25 @@ class LocationRequestService {
 
   Future<LocationRequest> requestLocation(
     String code,
+  ) =>
+      _sendRequest({'code': code});
+
+  /// One tap from a chat: asks [userId] for their location
+  /// without a code. The server only allows it when that
+  /// person has sent us a message before.
+  Future<LocationRequest> requestLocationFromUser(
+    int userId,
+  ) =>
+      _sendRequest({'user_id': userId});
+
+  Future<LocationRequest> _sendRequest(
+    Map<String, dynamic> body,
   ) async {
     final token = await _getToken();
 
     final response = await _apiClient.post(
       ApiEndpoints.locationRequests,
-      body: {
-        'code': code,
-      },
+      body: body,
       token: token,
     );
 
@@ -162,16 +173,21 @@ class LocationRequestService {
         .toList();
   }
 
+  /// [minutes] is how long sharing lasts (15, 30, 60, 120,
+  /// 240, 480 or 1440). Null means the server default (24 h).
   Future<LocationRequest> acceptRequest(
-    int requestId,
-  ) async {
+    int requestId, {
+    int? minutes,
+  }) async {
     final token = await _getToken();
 
     final response = await _apiClient.post(
       ApiEndpoints.acceptLocationRequest(
         requestId,
       ),
-      body: {},
+      body: {
+        if (minutes != null) 'minutes': minutes,
+      },
       token: token,
     );
 

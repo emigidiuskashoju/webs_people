@@ -148,6 +148,10 @@ class _MapScreenState extends State<MapScreen> {
   StreamSubscription<Position>? _locationSubscription;
   LatLng? _currentLocation;
   LatLng? _otherLocation;
+
+  /// True once we said "you are together"; reset when you
+  /// move apart again, so the alert shows once per meeting.
+  bool _arrivedShown = false;
   double? _otherAccuracy;
   DateTime? _otherLocationUpdatedAt;
 
@@ -511,10 +515,45 @@ class _MapScreenState extends State<MapScreen> {
 
       _updateOtherTicker();
       _updateCustomRouteProgress(_currentLocation);
+      _checkArrived(position);
     } catch (_) {
     } finally {
       _refreshingOther = false;
     }
+  }
+
+  /// Shows "You have met" when the two people are within
+  /// about 50 m of each other. Uses only positions we already
+  /// have, so it costs no extra server calls.
+  void _checkArrived(LatLng other) {
+    final me = _currentLocation;
+    if (me == null || !mounted) return;
+
+    final meters = Geolocator.distanceBetween(
+      me.latitude,
+      me.longitude,
+      other.latitude,
+      other.longitude,
+    );
+
+    if (meters > 150) {
+      _arrivedShown = false;
+      return;
+    }
+    if (_arrivedShown || meters > 50) return;
+
+    _arrivedShown = true;
+    HapticFeedback.heavyImpact();
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: WebsColors.primaryGreen,
+        duration: const Duration(seconds: 6),
+        content: Text(
+          'You have met! ${widget.name} is '
+          'about ${meters.round()} m away.',
+        ),
+      ),
+    );
   }
 
   Duration? get _otherStaleness {
