@@ -1,3 +1,6 @@
+import '../main/main_navigation_screen.dart';
+import 'language_switch.dart';
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -39,7 +42,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   final AuthStorage _authStorage = AuthStorage();
   final ProfileService _profileService = ProfileService();
 
-  String _profileName = 'Your Profile';
+  String _profileName = tr('Your Profile');
   String? _profilePhotoUrl;
   bool _profileLoading = true;
 
@@ -98,39 +101,39 @@ class _SettingsScreenState extends State<SettingsScreen> {
     return Scaffold(
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Text('Settings'),
+        title: Text(tr('Settings')),
       ),
       body: ListView(
         children: [
           _buildProfileHeader(),
           Divider(height: 1, color: WebsColors.border(context)),
-          _buildSectionTitle('Account'),
+          _buildSectionTitle(tr('Account')),
           _buildSettingsTile(
             icon: Icons.person_outline,
-            title: 'Profile',
-            subtitle: 'Manage your personal information',
+            title: tr('Profile'),
+            subtitle: tr('Manage your personal information'),
             onTap: _openProfile,
           ),
           _buildSettingsTile(
             icon: Icons.contacts_outlined,
-            title: 'Contacts',
-            subtitle: 'Manage contact access',
+            title: tr('Contacts'),
+            subtitle: tr('Manage contact access'),
             onTap: _openContacts,
           ),
           _buildSettingsTile(
             icon: Icons.people_outline,
-            title: 'Connections',
-            subtitle: 'Manage your Webs connections',
+            title: tr('Connections'),
+            subtitle: tr('Manage your Webs connections'),
             onTap: _openConnections,
           ),
-          _buildSectionTitle('Privacy'),
+          _buildSectionTitle(tr('Privacy')),
           SwitchListTile(
             secondary: const Icon(Icons.location_on_outlined),
-            title: const Text('Location sharing'),
+            title: Text(tr('Location sharing')),
             subtitle: Text(
               _locationSharingEnabled
-                  ? 'Your location sharing is enabled'
-                  : 'Your location sharing is disabled',
+                  ? tr('Your location sharing is enabled')
+                  : tr('Your location sharing is disabled'),
             ),
             value: _locationSharingEnabled,
             onChanged: _setLocationSharing,
@@ -138,20 +141,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           _buildSettingsTile(
             icon: Icons.lock_outline,
-            title: 'Privacy',
-            subtitle: 'Learn how Webs protects your data',
+            title: tr('Privacy'),
+            subtitle: tr('Learn how Webs protects your data'),
             onTap: _openPrivacy,
           ),
-          _buildSectionTitle('Communication'),
+          _buildSectionTitle(tr('Communication')),
           SwitchListTile(
             secondary: const Icon(Icons.notifications_outlined),
-            title: const Text('Notifications'),
+            title: Text(tr('Notifications')),
             subtitle: Text(
               _notificationsLoading
-                  ? 'Loading...'
+                  ? tr('Loading...')
                   : _notificationsEnabled
-                      ? 'Notifications are enabled'
-                      : 'Notifications are disabled',
+                      ? tr('Notifications are enabled')
+                      : tr('Notifications are disabled'),
             ),
             value: _notificationsEnabled,
             onChanged: _notificationsLoading ? null : _setNotifications,
@@ -159,46 +162,55 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
           _buildSettingsTile(
             icon: Icons.call_outlined,
-            title: 'Call settings',
-            subtitle: 'Audio and video call options',
+            title: tr('Call settings'),
+            subtitle: tr('Audio and video call options'),
             onTap: _openCallSettings,
           ),
-          _buildSectionTitle('App'),
+          _buildSectionTitle(tr('App')),
+          _buildSettingsTile(
+            icon: Icons.translate,
+            title: tr('Language'),
+            subtitle: AppLanguage.isSwahili ? 'Kiswahili' : 'English',
+            onTap: () => showLanguagePicker(
+              context,
+              (_) => const MainNavigationScreen(),
+            ),
+          ),
           _buildSettingsTile(
             icon: Icons.palette_outlined,
-            title: 'Appearance',
-            subtitle: 'Choose how Webs looks',
+            title: tr('Appearance'),
+            subtitle: tr('Choose how Webs looks'),
             onTap: _openAppearance,
           ),
           _buildSettingsTile(
             icon: Icons.info_outline,
-            title: 'About Webs',
-            subtitle: 'Information about Webs',
+            title: tr('About Webs'),
+            subtitle: tr('Information about Webs'),
             onTap: _openAbout,
           ),
-          _buildSectionTitle('Account'),
+          _buildSectionTitle(tr('Account')),
           _buildSettingsTile(
             icon: Icons.privacy_tip_outlined,
-            title: 'Privacy policy',
-            subtitle: 'How Webs uses your information',
+            title: tr('Privacy policy'),
+            subtitle: tr('How Webs uses your information'),
             onTap: _openPrivacyPolicy,
           ),
           ListTile(
             leading: const Icon(Icons.delete_forever_outlined, color: Colors.red),
-            title: const Text(
-              'Delete my account',
+            title: Text(
+              tr('Delete my account'),
               style: TextStyle(color: Colors.red, fontWeight: FontWeight.w600),
             ),
-            subtitle: const Text('Delete your account and all its data'),
+            subtitle: Text(tr('Delete your account and all its data')),
             onTap: _deleteAccount,
           ),
           if (kDebugMode) ...[
-            _buildSectionTitle('Development'),
+            _buildSectionTitle(tr('Development')),
             _buildSettingsTile(
               icon: Icons.developer_mode_outlined,
-              title: 'Reset Test Account',
+              title: tr('Reset Test Account'),
               subtitle:
-                  'Clear local authentication and return to registration',
+                  tr('Clear local authentication and return to registration'),
               onTap: _resetTestAccount,
             ),
           ],
@@ -222,7 +234,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    _profileLoading ? 'Loading...' : _profileName,
+                    _profileLoading ? tr('Loading...') : _profileName,
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,
@@ -231,7 +243,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Manage your Webs account',
+                    tr('Manage your Webs account'),
                     style: TextStyle(color: WebsColors.textLight(context)),
                   ),
                 ],
@@ -297,7 +309,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          enabled ? 'Location sharing enabled.' : 'Location sharing disabled.',
+          enabled ? tr('Location sharing enabled.') : tr('Location sharing disabled.'),
         ),
       ),
     );
@@ -314,8 +326,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       SnackBar(
         content: Text(
           enabled
-              ? 'Notifications enabled.'
-              : 'Notifications disabled. New messages will not show a banner.',
+              ? tr('Notifications enabled.')
+              : tr('Notifications disabled. New messages will not show a banner.'),
         ),
       ),
     );
@@ -329,10 +341,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _openContacts() =>
-      _showComingSoon('Contact settings will be connected next.');
+      _showComingSoon(tr('Contact settings will be connected next.'));
 
   void _openConnections() =>
-      _showComingSoon('Connection settings will be connected next.');
+      _showComingSoon(tr('Connection settings will be connected next.'));
 
   void _openPrivacy() {
     Navigator.of(context).push(
@@ -341,7 +353,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   void _openCallSettings() => _showComingSoon(
-        'Call settings will be connected when audio and video calling are built.',
+        tr('Call settings will be connected when audio and video calling are built.'),
       );
 
   void _openAppearance() {
@@ -367,7 +379,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   Future<void> _openPrivacyPolicy() async {
     final uri = Uri.parse('https://webzapp.org/privacy');
     if (!await launchUrl(uri, mode: LaunchMode.externalApplication)) {
-      _showComingSoon('Open webzapp.org/privacy in your browser.');
+      _showComingSoon(tr('Open webzapp.org/privacy in your browser.'));
     }
   }
 
@@ -381,15 +393,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       barrierDismissible: false,
       builder: (dialogContext) => StatefulBuilder(
         builder: (dialogContext, setDialogState) => AlertDialog(
-          title: const Text('Delete your account?'),
+          title: Text(tr('Delete your account?')),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Your account, devices, location history, messages, '
-                'connections and sharing will be deleted. This cannot be undone.\n\n'
-                'Type your PIN to confirm.',
+              Text(
+                tr('Your account, devices, location history, messages, connections and sharing will be deleted. This cannot be undone.\n\nType your PIN to confirm.'),
               ),
               const SizedBox(height: 12),
               TextField(
@@ -399,7 +409,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 maxLength: 4,
                 enabled: !busy,
                 decoration: InputDecoration(
-                  labelText: 'PIN',
+                  labelText: tr('PIN'),
                   errorText: error,
                   border: const OutlineInputBorder(),
                 ),
@@ -409,7 +419,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           actions: [
             TextButton(
               onPressed: busy ? null : () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(tr('Cancel')),
             ),
             FilledButton(
               style: FilledButton.styleFrom(backgroundColor: Colors.red),
@@ -417,7 +427,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ? null
                   : () async {
                       if (pinController.text.trim().length != 4) {
-                        setDialogState(() => error = 'Type your 4-digit PIN');
+                        setDialogState(() => error = tr('Type your 4-digit PIN'));
                         return;
                       }
                       setDialogState(() {
@@ -432,12 +442,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       } on ApiException catch (e) {
                         setDialogState(() {
                           busy = false;
-                          error = e.statusCode == 422 ? 'Wrong PIN' : e.message;
+                          error = e.statusCode == 422 ? tr('Wrong PIN') : e.message;
                         });
                       } catch (_) {
                         setDialogState(() {
                           busy = false;
-                          error = 'Could not delete. Check your internet and try again.';
+                          error = tr('Could not delete. Check your internet and try again.');
                         });
                       }
                     },
@@ -447,7 +457,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                       height: 18,
                       child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
                     )
-                  : const Text('Delete'),
+                  : Text(tr('Delete')),
             ),
           ],
         ),
@@ -457,7 +467,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
     if (deleted != true || !mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Your account was deleted.')),
+      SnackBar(content: Text(tr('Your account was deleted.'))),
     );
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => const RegisterScreen()),
@@ -470,22 +480,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (BuildContext dialogContext) {
         return AlertDialog(
-          title: const Text('Reset test account?'),
-          content: const Text(
-            'This will clear the authentication token stored on this phone and return you to the registration screen.\n\n'
-            'Your Webs account on the server will NOT be deleted.',
+          title: Text(tr('Reset test account?')),
+          content: Text(
+            tr('This will clear the authentication token stored on this phone and return you to the registration screen.\n\nYour Webs account on the server will NOT be deleted.'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(tr('Cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
               style: FilledButton.styleFrom(
                 backgroundColor: WebsColors.primaryGreen,
               ),
-              child: const Text('Reset'),
+              child: Text(tr('Reset')),
             ),
           ],
         );

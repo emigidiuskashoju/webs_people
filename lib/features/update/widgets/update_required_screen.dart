@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -54,7 +55,7 @@ class UpdateRequiredScreen extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               Text(
-                'Update required',
+                tr('Update required'),
                 style: TextStyle(
                   fontSize: 26,
                   fontWeight: FontWeight.bold,
@@ -64,8 +65,7 @@ class UpdateRequiredScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Version ${release.versionName} is available. '
-                'Please update to continue using Webs.',
+                tr('Version {versionName} is available. Please update to continue using Webs.', {'versionName': release.versionName}),
                 style: TextStyle(
                   fontSize: 15,
                   color: WebsColors.textLight(context),
@@ -85,7 +85,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'What\'s new',
+                        tr('What\'s new'),
                         style: TextStyle(
                           fontSize: 13,
                           fontWeight: FontWeight.w700,
@@ -111,8 +111,8 @@ class UpdateRequiredScreen extends StatelessWidget {
                 child: FilledButton.icon(
                   onPressed: _openDownload,
                   icon: const Icon(Icons.download),
-                  label: const Text(
-                    'Update now',
+                  label: Text(
+                    tr('Update now'),
                     style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
                   ),
                   style: FilledButton.styleFrom(
@@ -138,7 +138,7 @@ class UpdateRequiredScreen extends StatelessWidget {
                 const SizedBox(height: 4),
               ],
               Text(
-                'You will not lose any messages when you update.',
+                tr('You will not lose any messages when you update.'),
                 style: TextStyle(
                   fontSize: 12,
                   color: WebsColors.textLight(context),

@@ -1,3 +1,5 @@
+import 'package:webs_people/core/i18n/tr.dart';
+
 class AppReleaseInfo {
   final int versionCode;
   final String versionName;
@@ -33,7 +35,7 @@ class AppReleaseInfo {
     final downloadUrl = json['download_url']?.toString() ?? '';
 
     if (versionCode is! int || versionName.isEmpty || downloadUrl.isEmpty) {
-      throw const FormatException('Invalid app release payload.');
+      throw FormatException(tr('Invalid app release payload.'));
     }
 
     final downloads = <String, String>{};
@@ -75,3 +77,4 @@ class AppReleaseInfo {
       (abi != null && downloads.containsKey(abi) ? sizesMb[abi] : null) ??
       sizesMb['universal'];
 }
+

@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -147,7 +148,7 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
       : _order!.buyer;
 
   BwPlace? get _courier => widget.isSeller && _me != null
-      ? (_order!.courier ?? const BwPlace(name: 'You')).copyWith(point: _me, live: true, moving: true, updated: 'just now', name: 'You')
+      ? (_order!.courier ?? BwPlace(name: tr('You'))).copyWith(point: _me, live: true, moving: true, updated: 'just now', name: tr('You'))
       : _order!.courier;
 
   // ------------------------------------------------------------------ map
@@ -295,7 +296,7 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
 
   Future<bool> _locationAllowed() async {
     if (!await Geolocator.isLocationServiceEnabled()) {
-      _snack('Turn on location (GPS) first.');
+      _snack(tr('Turn on location (GPS) first.'));
       return false;
     }
     var permission = await Geolocator.checkPermission();
@@ -303,7 +304,7 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
       permission = await Geolocator.requestPermission();
     }
     if (permission == LocationPermission.denied || permission == LocationPermission.deniedForever) {
-      _snack('Allow location for Webs so the other person can see where you are.');
+      _snack(tr('Allow location for Webs so the other person can see where you are.'));
       return false;
     }
     return true;
@@ -324,13 +325,13 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
   Future<void> _startSharing() async {
     if (_sharing || !await _locationAllowed()) return;
     if (!mounted) return;
-    setState(() => _gpsNote = 'Waiting for GPS…');
+    setState(() => _gpsNote = tr('Waiting for GPS…'));
     _gps = Geolocator.getPositionStream(
       locationSettings: const LocationSettings(accuracy: LocationAccuracy.high, distanceFilter: 5),
     ).listen(
       _onPosition,
       onError: (_) {
-        if (mounted) setState(() => _gpsNote = 'GPS problem — check that location is on.');
+        if (mounted) setState(() => _gpsNote = tr('GPS problem — check that location is on.'));
       },
     );
     setState(() {});
@@ -362,7 +363,7 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
       } else {
         await BwApi.sendBuyerLocation(_order!.code, here);
       }
-      if (mounted) setState(() => _gpsNote = 'Last sent ${TimeOfDay.now().format(context)}');
+      if (mounted) setState(() => _gpsNote = tr('Last sent {context}', {'context': TimeOfDay.now().format(context)}));
     } on BwApiException catch (e) {
       _lastSent = DateTime(2000); // try again with the next position
       if (e.message.contains('no longer')) {
@@ -403,13 +404,13 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
   }
 
   Future<void> _decline() async {
-    if (await _confirm('Decline this order?', 'The buyer will be told it was declined.')) {
+    if (await _confirm(tr('Decline this order?'), tr('The buyer will be told it was declined.'))) {
       await _act('decline');
     }
   }
 
   Future<void> _delivered() async {
-    if (await _confirm('Mark as delivered?', 'The buyer gets an email and live sharing stops.')) {
+    if (await _confirm(tr('Mark as delivered?'), tr('The buyer gets an email and live sharing stops.'))) {
       _stopSharing();
       await _act('delivered');
     }
@@ -424,8 +425,8 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
         title: Text(title),
         content: Text(body),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancel')),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: const Text('Yes')),
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(tr('Cancel'))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(tr('Yes'))),
         ],
       ),
     );
@@ -441,7 +442,7 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
 
   Future<void> _open(String url) async {
     final ok = await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
-    if (!ok) _snack('Could not open $url');
+    if (!ok) _snack(tr('Could not open {url}', {'url': url}));
   }
 
   static String _distanceText(double m) => m >= 1000 ? '${(m / 1000).toStringAsFixed(1)} km' : '${m.round()} m';
@@ -458,9 +459,9 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
     final order = _order;
     return Scaffold(
       appBar: AppBar(
-        title: Text(order == null ? 'Delivery' : 'Order ${order.code}'),
+        title: Text(order == null ? tr('Delivery') : tr('Order {code}', {'code': order.code})),
         actions: [
-          IconButton(tooltip: 'Refresh', icon: const Icon(Icons.refresh), onPressed: () => _load()),
+          IconButton(tooltip: tr('Refresh'), icon: const Icon(Icons.refresh), onPressed: () => _load()),
         ],
       ),
       body: order == null
@@ -483,9 +484,9 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
           children: [
             const Icon(Icons.local_shipping_outlined, size: 56, color: _orange),
             const SizedBox(height: 12),
-            Text(_error ?? 'Something went wrong.', textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
+            Text(_error ?? tr('Something went wrong.'), textAlign: TextAlign.center, style: const TextStyle(fontSize: 16)),
             const SizedBox(height: 16),
-            FilledButton(onPressed: () => _load(), child: const Text('Try again')),
+            FilledButton(onPressed: () => _load(), child: Text(tr('Try again'))),
           ],
         ),
       ),
@@ -532,9 +533,9 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
           right: 12,
           child: Column(
             children: [
-              _roundButton(Icons.layers_outlined, 'Map style', _pickStyle),
+              _roundButton(Icons.layers_outlined, tr('Map style'), _pickStyle),
               const SizedBox(height: 8),
-              _roundButton(Icons.fit_screen_outlined, 'Show everyone', () => _fit(force: true)),
+              _roundButton(Icons.fit_screen_outlined, tr('Show everyone'), () => _fit(force: true)),
             ],
           ),
         ),
@@ -593,10 +594,10 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
               if (order.trackable)
                 Text(
                   courier == null
-                      ? 'Waiting for the seller to share their location'
+                      ? tr('Waiting for the seller to share their location')
                       : courier.moving
                           ? '🚚 On the way · updated ${courier.updated ?? 'just now'}'
-                          : "Seller's location · ${courier.updated ?? 'just now'}",
+                          : tr('Seller\'s location · {updated}', {'updated': courier.updated ?? 'just now'}),
                   style: TextStyle(color: courier?.moving == true ? WebsColors.primaryGreen : textLight, fontWeight: FontWeight.w600),
                 ),
               if (order.trackable && _routeMeters != null)
@@ -605,7 +606,7 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
                   child: Text(
                     _routeSeconds != null
                         ? '${_durationText(_routeSeconds!)} · ${_distanceText(_routeMeters!)} ${_routeRoad ? 'by road' : 'away'}'
-                        : 'About ${_distanceText(_routeMeters!)} away (straight line)',
+                        : tr('About {distance} away (straight line)', {'distance': _distanceText(_routeMeters!)}),
                     style: TextStyle(color: textLight),
                   ),
                 ),
@@ -614,9 +615,9 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
                 spacing: 14,
                 runSpacing: 4,
                 children: [
-                  _legend(_shopRing, 'Shop'),
-                  _legend(_buyerRing, widget.isSeller ? 'Buyer' : 'You'),
-                  _legend(_courierRing, widget.isSeller ? 'You / delivery' : 'Seller'),
+                  _legend(_shopRing, tr('Shop')),
+                  _legend(_buyerRing, widget.isSeller ? tr('Buyer') : tr('You')),
+                  _legend(_courierRing, widget.isSeller ? tr('You / delivery') : 'Seller'),
                 ],
               ),
               const SizedBox(height: 12),
@@ -629,7 +630,7 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
               TextButton.icon(
                 onPressed: () => _open(widget.isSeller ? widget.link! : BwApi.websiteTrackUrl(order.code)),
                 icon: const Icon(Icons.open_in_new, size: 18),
-                label: const Text('Open on the Shopicky website'),
+                label: Text(tr('Open on the Shopicky website')),
               ),
             ],
           ),
@@ -693,7 +694,7 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
           const Icon(Icons.my_location, color: Colors.green, size: 20),
           const SizedBox(width: 8),
           Expanded(child: Text(text, style: const TextStyle(fontWeight: FontWeight.w600))),
-          TextButton(onPressed: _stopSharing, child: const Text('Stop')),
+          TextButton(onPressed: _stopSharing, child: Text(tr('Stop'))),
         ],
       ),
     );
@@ -703,21 +704,21 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
     switch (order.status) {
       case 'unverified':
         return [
-          const Text('Confirm your email on Shopicky to send this order to the seller.'),
-          _bigButton('Enter my code on Shopicky', _orange, () => _open('$kShopickyUrl/orders/${order.code}/verify'), icon: Icons.mark_email_read_outlined),
+          Text(tr('Confirm your email on Shopicky to send this order to the seller.')),
+          _bigButton(tr('Enter my code on Shopicky'), _orange, () => _open('$kShopickyUrl/orders/${order.code}/verify'), icon: Icons.mark_email_read_outlined),
         ];
       case 'pending':
-        return [const Text('Waiting for the seller to accept your order. You will get an email.')];
+        return [Text(tr('Waiting for the seller to accept your order. You will get an email.'))];
       case 'delivered':
-        return [const Text('🎉 Delivered. Thank you for shopping on Shopicky!')];
+        return [Text(tr('🎉 Delivered. Thank you for shopping on Shopicky!'))];
       case 'cancelled':
-        return [const Text('This order was cancelled.')];
+        return [Text(tr('This order was cancelled.'))];
     }
     return [
       if (_sharing)
-        _sharingBox('The seller can see where you are')
+        _sharingBox(tr('The seller can see where you are'))
       else
-        _bigButton('Share my live location with the seller', _buyerRing, _startSharing, icon: Icons.share_location),
+        _bigButton(tr('Share my live location with the seller'), _buyerRing, _startSharing, icon: Icons.share_location),
     ];
   }
 
@@ -731,7 +732,7 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
             child: OutlinedButton.icon(
               onPressed: () => _open('https://www.google.com/maps/dir/?api=1&destination=${buyerSpot.latitude},${buyerSpot.longitude}&travelmode=driving'),
               icon: const Icon(Icons.directions, size: 18),
-              label: const Text('Directions'),
+              label: Text(tr('Directions')),
             ),
           ),
         if (buyerSpot != null && buyerPhone != null) const SizedBox(width: 8),
@@ -740,7 +741,7 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
             child: OutlinedButton.icon(
               onPressed: () => _open('tel:$buyerPhone'),
               icon: const Icon(Icons.call, size: 18),
-              label: const Text('Call buyer'),
+              label: Text(tr('Call buyer')),
             ),
           ),
       ],
@@ -749,19 +750,19 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
     switch (order.status) {
       case 'pending':
         return [
-          const Text('Accepting shares where you are now with the buyer.'),
-          _bigButton('Accept & go out for delivery', _orange, () => _accept(andDeliver: true), icon: Icons.local_shipping),
+          Text(tr('Accepting shares where you are now with the buyer.')),
+          _bigButton(tr('Accept & go out for delivery'), _orange, () => _accept(andDeliver: true), icon: Icons.local_shipping),
           _bigButton('Accept', Colors.green.shade700, () => _accept(), icon: Icons.check_circle_outline),
           Padding(
             padding: const EdgeInsets.only(top: 4),
-            child: TextButton(onPressed: _busy ? null : _decline, child: const Text('Decline this order', style: TextStyle(color: Colors.red))),
+            child: TextButton(onPressed: _busy ? null : _decline, child: Text(tr('Decline this order'), style: TextStyle(color: Colors.red))),
           ),
         ];
       case 'accepted':
       case 'out_for_delivery':
         return [
           if (_sharing)
-            _sharingBox('Sharing your live location — keep Webs open')
+            _sharingBox(tr('Sharing your live location — keep Webs open'))
           else
             _bigButton(
               order.status == 'accepted' ? 'Out for delivery — share my live location' : 'Share my live location again',
@@ -771,12 +772,12 @@ class _BwDeliveryScreenState extends State<BwDeliveryScreen> {
             ),
           const SizedBox(height: 8),
           contact,
-          _bigButton('Mark as delivered', Colors.green.shade700, _delivered, icon: Icons.task_alt),
+          _bigButton(tr('Mark as delivered'), Colors.green.shade700, _delivered, icon: Icons.task_alt),
         ];
       case 'delivered':
-        return [const Text('✅ Delivered. Thank you!')];
+        return [Text(tr('✅ Delivered. Thank you!'))];
       case 'cancelled':
-        return [const Text('This order was declined / cancelled.')];
+        return [Text(tr('This order was declined / cancelled.'))];
     }
     return [Text(order.statusLabel)];
   }

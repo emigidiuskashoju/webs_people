@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -349,7 +350,7 @@ class _SplashScreenState extends State<SplashScreen>
                   textBaseline: TextBaseline.alphabetic,
                   children: [
                     Text(
-                      'LIKO',
+                      tr('LIKO'),
                       style: TextStyle(
                         color: captionPrimary,
                         fontSize: 26,

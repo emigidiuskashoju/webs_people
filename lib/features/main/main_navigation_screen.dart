@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/notifications/notification_tap_gate.dart';
@@ -67,21 +68,21 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             onDestinationSelected: _onNavigationItemTapped,
             backgroundColor: WebsColors.surface(context),
             indicatorColor: WebsColors.softGreen(context),
-            destinations: const [
+            destinations: [
               NavigationDestination(
                 icon: Icon(Icons.chat_bubble_outline),
                 selectedIcon: Icon(Icons.chat_bubble),
-                label: 'Chats',
+                label: tr('Chats'),
               ),
               NavigationDestination(
                 icon: Icon(Icons.settings_outlined),
                 selectedIcon: Icon(Icons.settings),
-                label: 'Settings',
+                label: tr('Settings'),
               ),
               NavigationDestination(
                 icon: Icon(Icons.local_shipping_outlined),
                 selectedIcon: Icon(Icons.local_shipping),
-                label: 'Track',
+                label: tr('Track'),
               ),
             ],
           ),

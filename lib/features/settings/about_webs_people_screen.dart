@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/webs_colors.dart';
@@ -11,7 +12,7 @@ class AboutWebsPeopleScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: const Text('About Webs')),
+      appBar: AppBar(title: Text(tr('About Webs'))),
       body: WebsBackground(
         child: SafeArea(
           child: ListView(
@@ -44,18 +45,16 @@ class AboutWebsPeopleScreen extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'Connect privately with people you know.',
+                tr('Connect privately with people you know.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(color: WebsColors.textLight(context)),
               ),
               const SizedBox(height: 40),
-              _buildInfoRow(context, 'Version', '1.0.0'),
+              _buildInfoRow(context, tr('Version'), '1.0.0'),
               _buildInfoRow(context, 'Account', 'Webs'),
               const SizedBox(height: 24),
               Text(
-                'Webs is designed around '
-                'private communication, local-first '
-                'data storage, and controlled sharing.',
+                tr('Webs is designed around private communication, local-first data storage, and controlled sharing.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: WebsColors.textLight(context),

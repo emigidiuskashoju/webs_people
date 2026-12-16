@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -71,10 +72,10 @@ class _RoutesScreenState extends State<RoutesScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Routes'),
+        title: Text(tr('Routes')),
         actions: [
           IconButton(
-            tooltip: 'Refresh location',
+            tooltip: tr('Refresh location'),
             onPressed: _loading ? null : _loadCurrentLocation,
             icon: const Icon(Icons.refresh),
           ),
@@ -136,7 +137,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                     ),
                     const SizedBox(width: 12),
                     Text(
-                      'Getting your current location...',
+                      tr('Getting your current location...'),
                       style: TextStyle(color: WebsColors.textDark(context)),
                     ),
                   ],
@@ -165,7 +166,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Unable to get your location',
+                      tr('Unable to get your location'),
                       style: TextStyle(
                         fontWeight: FontWeight.bold,
                         color: WebsColors.textDark(context),
@@ -184,7 +185,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                         style: FilledButton.styleFrom(
                           backgroundColor: WebsColors.primaryGreen,
                         ),
-                        child: const Text('Try Again'),
+                        child: Text(tr('Try Again')),
                       ),
                     ),
                   ],
@@ -197,7 +198,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
               right: 16,
               child: FloatingActionButton(
                 onPressed: _centerOnCurrentLocation,
-                tooltip: 'My location',
+                tooltip: tr('My location'),
                 backgroundColor: WebsColors.primaryGreen,
                 foregroundColor: Colors.white,
                 child: const Icon(Icons.my_location),
@@ -224,7 +225,7 @@ class _RoutesScreenState extends State<RoutesScreen> {
                   ],
                 ),
                 child: Text(
-                  'Accuracy: ${_accuracy!.toStringAsFixed(1)} m',
+                  tr('Accuracy: {_accuracy} m', {'_accuracy': _accuracy!.toStringAsFixed(1)}),
                   style: TextStyle(color: WebsColors.textDark(context)),
                 ),
               ),

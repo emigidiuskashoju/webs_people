@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -116,11 +117,11 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
           topRight: Radius.circular(24),
         ),
         inputDecoration: InputDecoration(
-          labelText: 'Search',
+          labelText: tr('Search'),
           labelStyle: TextStyle(
             color: WebsColors.textLight(context),
           ),
-          hintText: 'Search country or code',
+          hintText: tr('Search country or code'),
           hintStyle: TextStyle(
             color: WebsColors.textLight(context),
           ),
@@ -161,7 +162,7 @@ class _PhoneNumberFieldState extends State<PhoneNumberField> {
       onChanged: widget.onChanged,
       validator: widget.validator,
       decoration: InputDecoration(
-        labelText: 'Phone number',
+        labelText: tr('Phone number'),
         labelStyle: TextStyle(color: WebsColors.textLight(context)),
         hintText: _country.example,
         hintStyle: TextStyle(color: WebsColors.textLight(context)),

@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import '../../../core/errors/api_exception.dart';
 import '../../auth/services/auth_service.dart';
 import '../../map/services/location_request_service.dart';
@@ -70,7 +71,7 @@ class ContactPreloader {
       final currentUserId = currentUser['id'];
 
       if (currentUserId is! int) {
-        throw const ApiException('Invalid current user data.');
+        throw ApiException(tr('Invalid current user data.'));
       }
 
       // 2. Read phone contacts

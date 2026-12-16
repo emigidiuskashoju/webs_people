@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -62,12 +63,12 @@ class PlaceSearchService {
 
     final response = await http.get(uri, headers: _headers);
     if (response.statusCode != 200) {
-      throw Exception('Place search failed (${response.statusCode}).');
+      throw Exception(tr('Place search failed ({statusCode}).', {'statusCode': response.statusCode}));
     }
 
     final decoded = jsonDecode(response.body);
     if (decoded is! List) {
-      throw Exception('Unexpected place search response.');
+      throw Exception(tr('Unexpected place search response.'));
     }
 
     return decoded

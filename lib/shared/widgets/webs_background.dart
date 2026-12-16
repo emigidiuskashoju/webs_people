@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 // ============================================================
@@ -28,7 +29,7 @@ PreferredSizeWidget securityAppBar({
     leading: onBack == null
         ? null
         : IconButton(
-            tooltip: 'Back',
+            tooltip: tr('Back'),
             onPressed: onBack,
             icon: const Icon(
               Icons.arrow_back_ios_new,

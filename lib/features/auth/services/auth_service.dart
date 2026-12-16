@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/foundation.dart';
 
 import '../../../core/background/background_location_service.dart';
@@ -76,7 +77,7 @@ class AuthService {
     );
 
     if (response is! Map<String, dynamic>) {
-      throw const ApiException('Invalid registration response.');
+      throw ApiException(tr('Invalid registration response.'));
     }
 
     final responseEmail = response['email'];
@@ -106,7 +107,7 @@ class AuthService {
     );
 
     if (response is! Map<String, dynamic>) {
-      throw const ApiException('Invalid email verification response.');
+      throw ApiException(tr('Invalid email verification response.'));
     }
 
     final verified = response['verified'];
@@ -124,7 +125,7 @@ class AuthService {
       throw ApiException(friendlyServerMessage(message, null));
     }
 
-    throw const ApiException('Email verification was not completed.');
+    throw ApiException(tr('Email verification was not completed.'));
   }
 
   // ------------------------------------------------------------
@@ -154,7 +155,7 @@ class AuthService {
     );
 
     if (response is! Map<String, dynamic>) {
-      throw const ApiException('Invalid password setup response.');
+      throw ApiException(tr('Invalid password setup response.'));
     }
 
     final token = response['token'];
@@ -221,7 +222,7 @@ class AuthService {
     );
 
     if (response is! Map<String, dynamic>) {
-      throw const ApiException('Invalid login response.');
+      throw ApiException(tr('Invalid login response.'));
     }
 
     final token = response['token'];
@@ -283,7 +284,7 @@ class AuthService {
     final token = await _storage.getToken();
 
     if (token == null || token.isEmpty) {
-      throw const ApiException('No authentication token was found.');
+      throw ApiException(tr('No authentication token was found.'));
     }
 
     final response = await _apiClient.get(
@@ -292,13 +293,13 @@ class AuthService {
     );
 
     if (response is! Map<String, dynamic>) {
-      throw const ApiException('Invalid user response.');
+      throw ApiException(tr('Invalid user response.'));
     }
 
     final user = response['user'];
 
     if (user is! Map<String, dynamic>) {
-      throw const ApiException('Invalid user data.');
+      throw ApiException(tr('Invalid user data.'));
     }
 
     return user;
@@ -348,7 +349,7 @@ class AuthService {
   Future<void> deleteAccount(String pin) async {
     final token = await _storage.getToken();
     if (token == null || token.isEmpty) {
-      throw const ApiException('You are not signed in.');
+      throw ApiException(tr('You are not signed in.'));
     }
 
     await _apiClient.delete(

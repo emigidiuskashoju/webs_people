@@ -1,3 +1,5 @@
+import 'package:webs_people/core/i18n/tr.dart';
+
 /// Turns what the server said into something a person can read.
 ///
 /// Normal messages ("This email address is already registered.") are shown as
@@ -21,11 +23,12 @@ bool looksTechnical(String text) =>
 
 String defaultMessageFor(int? statusCode) {
   final s = statusCode ?? 0;
-  if (s == 429) return 'Too many attempts. Please wait a moment and try again.';
-  if (s == 401) return 'Please log in again.';
-  if (s == 403) return 'You are not allowed to do this.';
-  if (s == 404) return 'We could not find what you were looking for.';
-  if (s == 413) return 'This file is too big. Please choose a smaller one.';
-  if (s >= 500) return 'Something went wrong on our side. Please try again in a moment.';
-  return 'Something went wrong. Please try again.';
+  if (s == 429) return tr('Too many attempts. Please wait a moment and try again.');
+  if (s == 401) return tr('Please log in again.');
+  if (s == 403) return tr('You are not allowed to do this.');
+  if (s == 404) return tr('We could not find what you were looking for.');
+  if (s == 413) return tr('This file is too big. Please choose a smaller one.');
+  if (s >= 500) return tr('Something went wrong on our side. Please try again in a moment.');
+  return tr('Something went wrong. Please try again.');
 }
+

@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -72,11 +73,11 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
   Future<void> _saveName() async {
     final name = _nameController.text.trim();
     if (name.isEmpty) {
-      _showMessage('Name cannot be empty.');
+      _showMessage(tr('Name cannot be empty.'));
       return;
     }
     if (name.length < 2) {
-      _showMessage('Name must contain at least 2 characters.');
+      _showMessage(tr('Name must contain at least 2 characters.'));
       return;
     }
     setState(() => _isSavingName = true);
@@ -87,7 +88,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
         _nameController.text = _stringValue(user['name']);
         _profilePhotoUrl = _nullableString(user['profile_photo_url']);
       });
-      _showMessage('Name updated successfully.');
+      _showMessage(tr('Name updated successfully.'));
     } catch (e) {
       if (!mounted) return;
       _showMessage(_cleanError(e));
@@ -129,7 +130,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       setState(() {
         _profilePhotoUrl = _nullableString(user['profile_photo_url']);
       });
-      _showMessage('Profile photo updated successfully.');
+      _showMessage(tr('Profile photo updated successfully.'));
     } catch (e) {
       if (!mounted) return;
       _showMessage(_cleanError(e));
@@ -144,21 +145,21 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       context: context,
       builder: (context) {
         return AlertDialog(
-          title: const Text('Remove profile photo?'),
-          content: const Text(
-            'Your profile will return to the default letter avatar.',
+          title: Text(tr('Remove profile photo?')),
+          content: Text(
+            tr('Your profile will return to the default letter avatar.'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.pop(context, false),
-              child: const Text('Cancel'),
+              child: Text(tr('Cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.pop(context, true),
               style: FilledButton.styleFrom(
                 backgroundColor: WebsColors.primaryGreen,
               ),
-              child: const Text('Remove'),
+              child: Text(tr('Remove')),
             ),
           ],
         );
@@ -177,7 +178,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
       setState(() {
         _profilePhotoUrl = _nullableString(user['profile_photo_url']);
       });
-      _showMessage('Profile photo removed.');
+      _showMessage(tr('Profile photo removed.'));
     } catch (e) {
       if (!mounted) return;
       _showMessage(_cleanError(e));
@@ -228,7 +229,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               color: WebsColors.primaryGreen,
             ),
             label: Text(
-              hasPhoto ? 'Change photo' : 'Add photo',
+              hasPhoto ? tr('Change photo') : tr('Add photo'),
               style: const TextStyle(color: WebsColors.primaryGreen),
             ),
             style: OutlinedButton.styleFrom(
@@ -245,7 +246,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
               style: TextButton.styleFrom(
                 foregroundColor: Colors.redAccent,
               ),
-              child: const Text('Remove'),
+              child: Text(tr('Remove')),
             ),
           ],
         ],
@@ -318,7 +319,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: Text(tr('Profile'))),
       body: WebsBackground(
         child: SafeArea(
           child: _isLoading
@@ -351,7 +352,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                         const SizedBox(height: 20),
                       ],
                       Text(
-                        'Name',
+                        tr('Name'),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -368,7 +369,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                             Icons.person_outline,
                             color: WebsColors.primaryGreen,
                           ),
-                          hintText: 'Your name',
+                          hintText: tr('Your name'),
                           hintStyle:
                               TextStyle(color: WebsColors.textLight(context)),
                           filled: true,
@@ -406,8 +407,8 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                                     color: Colors.white,
                                   ),
                                 )
-                              : const Text(
-                                  'Save Name',
+                              : Text(
+                                  tr('Save Name'),
                                   style: TextStyle(
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white,
@@ -417,7 +418,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       ),
                       const SizedBox(height: 28),
                       Text(
-                        'Account information',
+                        tr('Account information'),
                         style: TextStyle(
                           fontSize: 16,
                           fontWeight: FontWeight.bold,
@@ -426,7 +427,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       ),
                       const SizedBox(height: 6),
                       Text(
-                        'Email and phone number were provided during registration and cannot be changed here.',
+                        tr('Email and phone number were provided during registration and cannot be changed here.'),
                         style: TextStyle(
                           fontSize: 12,
                           color: WebsColors.textLight(context),
@@ -435,14 +436,14 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                       ),
                       const SizedBox(height: 16),
                       _buildReadOnlyField(
-                        label: 'Email',
-                        value: _email.isEmpty ? 'Not provided' : _email,
+                        label: tr('Email'),
+                        value: _email.isEmpty ? tr('Not provided') : _email,
                         icon: Icons.email_outlined,
                       ),
                       const SizedBox(height: 16),
                       _buildReadOnlyField(
-                        label: 'Phone number',
-                        value: _phone.isEmpty ? 'Not provided' : _phone,
+                        label: tr('Phone number'),
+                        value: _phone.isEmpty ? tr('Not provided') : _phone,
                         icon: Icons.phone_outlined,
                       ),
                       const SizedBox(height: 32),
@@ -462,7 +463,7 @@ class _ProfileSettingsScreenState extends State<ProfileSettingsScreen> {
                             const SizedBox(width: 12),
                             Expanded(
                               child: Text(
-                                'Only your name and profile photo can be changed. Changes are saved to the Webs server so your updated profile can be used by other Webs features.',
+                                tr('Only your name and profile photo can be changed. Changes are saved to the Webs server so your updated profile can be used by other Webs features.'),
                                 style: TextStyle(
                                   color: WebsColors.textDark(context),
                                   height: 1.4,

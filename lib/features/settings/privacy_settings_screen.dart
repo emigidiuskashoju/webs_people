@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/webs_colors.dart';
@@ -11,7 +12,7 @@ class PrivacySettingsScreen extends StatelessWidget {
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: const Text('Privacy')),
+      appBar: AppBar(title: Text(tr('Privacy'))),
       body: WebsBackground(
         child: SafeArea(
           child: ListView(
@@ -33,7 +34,7 @@ class PrivacySettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 20),
               Text(
-                'Your privacy matters',
+                tr('Your privacy matters'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   fontSize: 24,
@@ -43,10 +44,7 @@ class PrivacySettingsScreen extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                'Webs is designed to keep '
-                'as much information as possible '
-                'on your phone instead of permanently '
-                'storing unnecessary data on the server.',
+                tr('Webs is designed to keep as much information as possible on your phone instead of permanently storing unnecessary data on the server.'),
                 textAlign: TextAlign.center,
                 style: TextStyle(
                   color: WebsColors.textLight(context),
@@ -57,46 +55,37 @@ class PrivacySettingsScreen extends StatelessWidget {
               _buildItem(
                 context,
                 icon: Icons.storage_outlined,
-                title: 'Local-first data',
+                title: tr('Local-first data'),
                 description:
-                    'Information that does not need to '
-                    'be stored on the server should remain '
-                    'on your device.',
+                    tr('Information that does not need to be stored on the server should remain on your device.'),
               ),
               _buildItem(
                 context,
                 icon: Icons.contacts_outlined,
-                title: 'Contacts',
+                title: tr('Contacts'),
                 description:
-                    'Webs should not permanently '
-                    'store your entire phone address book.',
+                    tr('Webs should not permanently store your entire phone address book.'),
               ),
               _buildItem(
                 context,
                 icon: Icons.location_on_outlined,
-                title: 'Location',
+                title: tr('Location'),
                 description:
-                    'Location sharing is controlled by '
-                    'you and should only be active when '
-                    'you choose to share it.',
+                    tr('Location sharing is controlled by you and should only be active when you choose to share it.'),
               ),
               _buildItem(
                 context,
                 icon: Icons.chat_outlined,
-                title: 'Messages',
+                title: tr('Messages'),
                 description:
-                    'Messages are designed around local-first '
-                    'storage with the server used for temporary '
-                    'delivery when necessary.',
+                    tr('Messages are designed around local-first storage with the server used for temporary delivery when necessary.'),
               ),
               _buildItem(
                 context,
                 icon: Icons.call_outlined,
-                title: 'Call history',
+                title: tr('Call history'),
                 description:
-                    'Call history is intended to remain '
-                    'on your device rather than becoming '
-                    'a permanent server-side history.',
+                    tr('Call history is intended to remain on your device rather than becoming a permanent server-side history.'),
               ),
             ],
           ),

@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:latlong2/latlong.dart';
 
 class Place {
@@ -22,7 +23,7 @@ class Place {
 
     final name = rawName.isNotEmpty
         ? rawName
-        : (display.isNotEmpty ? display.split(',').first.trim() : 'Unknown place');
+        : (display.isNotEmpty ? display.split(',').first.trim() : tr('Unknown place'));
 
     return Place(
       id: json['place_id']?.toString() ?? '$lat,$lon',

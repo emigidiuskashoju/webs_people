@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '/core/theme/webs_colors.dart';
@@ -130,7 +131,7 @@ class _UpdateOfferSheet extends StatelessWidget {
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(
-                    'Webs ${release.versionName} is available',
+                    tr('Webs {versionName} is available', {'versionName': release.versionName}),
                     style: TextStyle(
                       fontSize: 18,
                       fontWeight: FontWeight.bold,
@@ -168,7 +169,7 @@ class _UpdateOfferSheet extends StatelessWidget {
                     style: OutlinedButton.styleFrom(
                       padding: const EdgeInsets.symmetric(vertical: 14),
                     ),
-                    child: const Text('Later'),
+                    child: Text(tr('Later')),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -176,7 +177,7 @@ class _UpdateOfferSheet extends StatelessWidget {
                   child: FilledButton.icon(
                     onPressed: () => Navigator.of(context).pop(true),
                     icon: const Icon(Icons.download),
-                    label: const Text('Update now'),
+                    label: Text(tr('Update now')),
                     style: FilledButton.styleFrom(
                       backgroundColor: WebsColors.primaryGreen,
                       padding: const EdgeInsets.symmetric(vertical: 14),
@@ -187,7 +188,7 @@ class _UpdateOfferSheet extends StatelessWidget {
             ),
             const SizedBox(height: 6),
             Text(
-              'Use Wi-Fi to save mobile data. You will not lose any messages.',
+              tr('Use Wi-Fi to save mobile data. You will not lose any messages.'),
               style: TextStyle(
                 fontSize: 12,
                 color: WebsColors.textLight(context),

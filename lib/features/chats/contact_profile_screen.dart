@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -140,7 +141,7 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
     final hasPhoto = (widget.profilePhotoUrl ?? '').isNotEmpty;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Profile')),
+      appBar: AppBar(title: Text(tr('Profile'))),
       body: ListView(
         padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
         children: [
@@ -193,7 +194,7 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
             Padding(
               padding: const EdgeInsets.only(top: 6),
               child: Text(
-                'Not in your contacts',
+                tr('Not in your contacts'),
                 textAlign: TextAlign.center,
                 style: TextStyle(fontSize: 12, color: textLight),
               ),
@@ -201,14 +202,14 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
           const SizedBox(height: 20),
           Row(
             children: [
-              _action(Icons.chat_bubble_outline, 'Message', widget.onMessage),
+              _action(Icons.chat_bubble_outline, tr('Message'), widget.onMessage),
               const SizedBox(width: 12),
-              _action(Icons.call_outlined, 'Call', _call),
+              _action(Icons.call_outlined, tr('Call'), _call),
             ],
           ),
           const SizedBox(height: 24),
           Text(
-            'Photos',
+            tr('Photos'),
             style: TextStyle(
               fontSize: 16,
               fontWeight: FontWeight.bold,
@@ -218,7 +219,7 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
           const SizedBox(height: 8),
           if (_photos.isEmpty)
             Text(
-              'Photos you send each other appear here.',
+              tr('Photos you send each other appear here.'),
               style: TextStyle(color: textLight),
             )
           else
@@ -237,7 +238,7 @@ class _ContactProfileScreenState extends State<ContactProfileScreen> {
                     builder: (_) => PhotoViewer(
                       photos: _photos,
                       initial: i,
-                      senderLabel: (m) => m.isMine ? 'You' : widget.name,
+                      senderLabel: (m) => m.isMine ? tr('You') : widget.name,
                     ),
                   ),
                 ),

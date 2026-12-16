@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -346,15 +347,15 @@ class _ChatScreenState extends State<ChatScreen> {
     if (r == null) return null;
     return (
       preview: _previewFor(r),
-      sender: r.isMine ? 'You' : widget.name,
+      sender: r.isMine ? tr('You') : widget.name,
       type: r.type,
     );
   }
 
   /// Short preview text for a replied-to or quoted message.
   String _previewFor(ChatMessage m) {
-    if (m.isImage) return m.text.trim().isNotEmpty ? m.text.trim() : 'Photo';
-    if (m.isAudio) return 'Voice message';
+    if (m.isImage) return m.text.trim().isNotEmpty ? m.text.trim() : tr('Photo');
+    if (m.isAudio) return tr('Voice message');
     return m.text.trim();
   }
 
@@ -419,7 +420,7 @@ class _ChatScreenState extends State<ChatScreen> {
         if (mounted) _refreshMessageStatuses();
       });
     } catch (_) {
-      if (mounted) _snack('Could not send the photo(s).');
+      if (mounted) _snack(tr('Could not send the photo(s).'));
     } finally {
       if (mounted) setState(() => _sendingMedia = false);
     }
@@ -429,7 +430,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (_isRecording) return;
     try {
       if (!await _recorder.hasPermission()) {
-        _snack('Allow microphone access to record a voice message.');
+        _snack(tr('Allow microphone access to record a voice message.'));
         return;
       }
       final id = DateTime.now().microsecondsSinceEpoch.toString();
@@ -447,7 +448,7 @@ class _ChatScreenState extends State<ChatScreen> {
       });
       setState(() => _isRecording = true);
     } catch (_) {
-      _snack('Could not start recording.');
+      _snack(tr('Could not start recording.'));
     }
   }
 
@@ -473,7 +474,7 @@ class _ChatScreenState extends State<ChatScreen> {
 
     if (path == null || !File(path).existsSync() || durationMs < 800) {
       await ChatMediaStorage.instance.deleteIfExists(path);
-      if (durationMs < 800 && mounted) _snack('Hold longer to record.');
+      if (durationMs < 800 && mounted) _snack(tr('Hold longer to record.'));
       return;
     }
 
@@ -501,7 +502,7 @@ class _ChatScreenState extends State<ChatScreen> {
         if (mounted) _refreshMessageStatuses();
       });
     } catch (_) {
-      if (mounted) _snack('Could not send the voice message.');
+      if (mounted) _snack(tr('Could not send the voice message.'));
     } finally {
       if (mounted) setState(() => _sendingMedia = false);
     }
@@ -551,7 +552,7 @@ class _ChatScreenState extends State<ChatScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Message could not be sent.')),
+        SnackBar(content: Text(tr('Message could not be sent.'))),
       );
     }
   }
@@ -568,7 +569,7 @@ class _ChatScreenState extends State<ChatScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Message could not be retried.')),
+        SnackBar(content: Text(tr('Message could not be retried.'))),
       );
     }
   }
@@ -609,7 +610,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   color: WebsColors.primaryGreen,
                 ),
                 title: Text(
-                  'Reply',
+                  tr('Reply'),
                   style: TextStyle(
                     color: WebsColors.textDark(sheetContext),
                     fontWeight: FontWeight.w600,
@@ -627,7 +628,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     color: WebsColors.primaryGreen,
                   ),
                   title: Text(
-                    'Copy',
+                    tr('Copy'),
                     style: TextStyle(
                       color: WebsColors.textDark(sheetContext),
                       fontWeight: FontWeight.w600,
@@ -643,8 +644,8 @@ class _ChatScreenState extends State<ChatScreen> {
                   Icons.delete_outline,
                   color: Colors.redAccent,
                 ),
-                title: const Text(
-                  'Delete',
+                title: Text(
+                  tr('Delete'),
                   style: TextStyle(
                     color: Colors.redAccent,
                     fontWeight: FontWeight.w600,
@@ -667,8 +668,8 @@ class _ChatScreenState extends State<ChatScreen> {
     await Clipboard.setData(ClipboardData(text: message.text));
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Message copied.'),
+      SnackBar(
+        content: Text(tr('Message copied.')),
         behavior: SnackBarBehavior.floating,
       ),
     );
@@ -679,17 +680,17 @@ class _ChatScreenState extends State<ChatScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Delete message?'),
-          content: const Text('This will remove the message from this device.'),
+          title: Text(tr('Delete message?')),
+          content: Text(tr('This will remove the message from this device.')),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(tr('Cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
               style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
-              child: const Text('Delete'),
+              child: Text(tr('Delete')),
             ),
           ],
         );
@@ -709,8 +710,8 @@ class _ChatScreenState extends State<ChatScreen> {
       });
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Message deleted.'),
+        SnackBar(
+          content: Text(tr('Message deleted.')),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -718,7 +719,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not delete: $e'),
+          content: Text(tr('Could not delete: {e}', {'e': e})),
           behavior: SnackBarBehavior.floating,
         ),
       );
@@ -753,10 +754,9 @@ class _ChatScreenState extends State<ChatScreen> {
     );
     if (pending) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'You already have a location request with this person. '
-            'Look for it in the chat.',
+            tr('You already have a location request with this person. Look for it in the chat.'),
           ),
         ),
       );
@@ -766,19 +766,18 @@ class _ChatScreenState extends State<ChatScreen> {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Request location'),
+        title: Text(tr('Request location')),
         content: Text(
-          'Ask $_title to share their location with you? '
-          'They will choose Accept or Deny.',
+          tr('Ask {_title} to share their location with you? They will choose Accept or Deny.', {'_title': _title}),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Send request'),
+            child: Text(tr('Send request')),
           ),
         ],
       ),
@@ -792,7 +791,7 @@ class _ChatScreenState extends State<ChatScreen> {
       await _loadLocationRequests(silent: true);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Location request sent.')),
+        SnackBar(content: Text(tr('Location request sent.'))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -821,17 +820,17 @@ class _ChatScreenState extends State<ChatScreen> {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Padding(
+            Padding(
               padding: EdgeInsets.fromLTRB(16, 0, 16, 8),
               child: Text(
-                'Share my location for how long?',
+                tr('Share my location for how long?'),
                 style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ),
             for (final entry in choices.entries)
               ListTile(
                 leading: const Icon(Icons.timer_outlined),
-                title: Text(entry.value),
+                title: Text(tr(entry.value)),
                 onTap: () => Navigator.pop(ctx, entry.key),
               ),
           ],
@@ -857,7 +856,7 @@ class _ChatScreenState extends State<ChatScreen> {
             .toList();
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Location sharing accepted.')),
+        SnackBar(content: Text(tr('Location sharing accepted.'))),
       );
     } catch (e) {
       if (!mounted) return;
@@ -882,7 +881,7 @@ class _ChatScreenState extends State<ChatScreen> {
       });
       ScaffoldMessenger.of(
         context,
-      ).showSnackBar(const SnackBar(content: Text('Location request denied.')));
+      ).showSnackBar(SnackBar(content: Text(tr('Location request denied.'))));
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -991,7 +990,7 @@ class _ChatScreenState extends State<ChatScreen> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Location Request',
+                  tr('Location Request'),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
@@ -1006,8 +1005,8 @@ class _ChatScreenState extends State<ChatScreen> {
             isIncoming
                 ? '${widget.name} is requesting your current location.'
                 : isOutgoing
-                ? 'You requested ${widget.name}\'s current location.'
-                : 'Location request',
+                ? tr('You requested {name}\'s current location.', {'name': widget.name})
+                : tr('Location request'),
             style: TextStyle(color: WebsColors.textDark(context)),
           ),
           const SizedBox(height: 10),
@@ -1035,7 +1034,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text('Accept'),
+                  child: Text(tr('Accept')),
                 ),
               ),
               const SizedBox(width: 10),
@@ -1051,8 +1050,8 @@ class _ChatScreenState extends State<ChatScreen> {
                       borderRadius: BorderRadius.circular(12),
                     ),
                   ),
-                  child: const Text(
-                    'Deny',
+                  child: Text(
+                    tr('Deny'),
                     style: TextStyle(color: WebsColors.primaryGreen),
                   ),
                 ),
@@ -1061,7 +1060,7 @@ class _ChatScreenState extends State<ChatScreen> {
           );
         }
         return Text(
-          'Waiting for them to accept the request...',
+          tr('Waiting for them to accept the request...'),
           style: TextStyle(color: WebsColors.textLight(context)),
         );
 
@@ -1076,7 +1075,7 @@ class _ChatScreenState extends State<ChatScreen> {
             const SizedBox(width: 8),
             Expanded(
               child: Text(
-                'Location sharing is active.',
+                tr('Location sharing is active.'),
                 style: TextStyle(color: WebsColors.textDark(context)),
               ),
             ),
@@ -1096,8 +1095,8 @@ class _ChatScreenState extends State<ChatScreen> {
               style: TextButton.styleFrom(
                 foregroundColor: WebsColors.primaryGreen,
               ),
-              child: const Text(
-                'Open Map',
+              child: Text(
+                tr('Open Map'),
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
@@ -1106,13 +1105,13 @@ class _ChatScreenState extends State<ChatScreen> {
 
       case LocationRequestStatus.denied:
         return Text(
-          'This location request was denied.',
+          tr('This location request was denied.'),
           style: TextStyle(color: WebsColors.textLight(context)),
         );
 
       case LocationRequestStatus.expired:
         return Text(
-          'This location request has expired.',
+          tr('This location request has expired.'),
           style: TextStyle(color: WebsColors.textLight(context)),
         );
     }
@@ -1189,7 +1188,7 @@ class _ChatScreenState extends State<ChatScreen> {
             Icon(Icons.mic, size: 18, color: textColor),
             const SizedBox(width: 6),
             Text(
-              'Voice message',
+              tr('Voice message'),
               style: TextStyle(color: textColor, fontSize: 15),
             ),
           ],
@@ -1201,7 +1200,7 @@ class _ChatScreenState extends State<ChatScreen> {
         accent: WebsColors.primaryGreen,
         textColor: textColor,
         conversationId: _conversationId,
-        title: message.isMine ? 'You' : _title,
+        title: message.isMine ? tr('You') : _title,
       );
     }
 
@@ -1334,7 +1333,7 @@ class _ChatScreenState extends State<ChatScreen> {
         backgroundColor: WebsColors.primaryGreen,
         child: FloatingActionButton.small(
           heroTag: 'chat_jump_bottom',
-          tooltip: 'Go to the newest message',
+          tooltip: tr('Go to the newest message'),
           onPressed: () {
             setState(() => _newBelow = 0);
             _scrollToBottom();
@@ -1368,7 +1367,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             const SizedBox(height: 16),
             Text(
-              'Start your conversation',
+              tr('Start your conversation'),
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -1377,8 +1376,7 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             const SizedBox(height: 8),
             Text(
-              'Messages are saved on your phone '
-              'and delivered securely when possible.',
+              tr('Messages are saved on your phone and delivered securely when possible.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: WebsColors.textLight(context)),
             ),
@@ -1477,7 +1475,7 @@ class _ChatScreenState extends State<ChatScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 IconButton(
-                  tooltip: 'Open map',
+                  tooltip: tr('Open map'),
                   onPressed: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -1496,7 +1494,7 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Send photo',
+                  tooltip: tr('Send photo'),
                   onPressed: _sendingMedia ? null : _pickAndSendImage,
                   icon: const Icon(
                     Icons.image_outlined,
@@ -1511,7 +1509,7 @@ class _ChatScreenState extends State<ChatScreen> {
                     textInputAction: TextInputAction.newline,
                     style: TextStyle(color: WebsColors.textDark(context)),
                     decoration: InputDecoration(
-                      hintText: 'Message...',
+                      hintText: tr('Message...'),
                       hintStyle: TextStyle(
                         color: WebsColors.textLight(context),
                       ),
@@ -1538,12 +1536,12 @@ class _ChatScreenState extends State<ChatScreen> {
                 ),
                 const SizedBox(width: 4),
                 IconButton(
-                  tooltip: 'Record voice message',
+                  tooltip: tr('Record voice message'),
                   onPressed: _sendingMedia ? null : _startRecording,
                   icon: const Icon(Icons.mic, color: WebsColors.primaryGreen),
                 ),
                 IconButton(
-                  tooltip: 'Send',
+                  tooltip: tr('Send'),
                   onPressed: _sendMessage,
                   icon: const Icon(Icons.send, color: WebsColors.primaryGreen),
                 ),
@@ -1573,19 +1571,19 @@ class _ChatScreenState extends State<ChatScreen> {
             ),
             const SizedBox(width: 8),
             Text(
-              'Recording  $m:$sec',
+              tr('Recording  {m}:{sec}', {'m': m, 'sec': sec}),
               style: TextStyle(color: WebsColors.textDark(context)),
             ),
             const Spacer(),
             TextButton(
               onPressed: _cancelRecording,
-              child: const Text(
-                'Cancel',
+              child: Text(
+                tr('Cancel'),
                 style: TextStyle(color: Colors.redAccent),
               ),
             ),
             IconButton(
-              tooltip: 'Send voice message',
+              tooltip: tr('Send voice message'),
               onPressed: _stopAndSendRecording,
               icon: const Icon(Icons.send, color: WebsColors.primaryGreen),
             ),
@@ -1615,7 +1613,7 @@ class _ChatScreenState extends State<ChatScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  r.isMine ? 'You' : widget.name,
+                  r.isMine ? tr('You') : widget.name,
                   style: const TextStyle(
                     color: WebsColors.primaryGreen,
                     fontWeight: FontWeight.bold,
@@ -1663,7 +1661,7 @@ class _ChatScreenState extends State<ChatScreen> {
         builder: (_) => PhotoViewer(
           photos: photos,
           initial: index,
-          senderLabel: (m) => m.isMine ? 'You' : _title,
+          senderLabel: (m) => m.isMine ? tr('You') : _title,
         ),
       ),
     );
@@ -1730,8 +1728,7 @@ class _ChatScreenState extends State<ChatScreen> {
       if (status != PermissionStatus.granted &&
           status != PermissionStatus.limited) {
         _snack(
-          'Allow Webs to access your contacts in phone Settings to '
-          'save this number.',
+          tr('Allow Webs to access your contacts in phone Settings to save this number.'),
         );
         return;
       }
@@ -1753,11 +1750,11 @@ class _ChatScreenState extends State<ChatScreen> {
 
       if (!mounted) return;
       setState(() => _savedToContacts = true);
-      _snack('Saved to your contacts.');
+      _snack(tr('Saved to your contacts.'));
       // The chats list notices the phone-book change by itself and
       // moves this chat in with your other contacts.
     } catch (_) {
-      _snack('Could not save the contact. Please try again.');
+      _snack(tr('Could not save the contact. Please try again.'));
     } finally {
       if (mounted) setState(() => _savingContact = false);
     }
@@ -1794,7 +1791,7 @@ class _ChatScreenState extends State<ChatScreen> {
               Icon(Icons.person_outline, size: 18, color: textLight),
               const SizedBox(width: 6),
               Text(
-                'Not in your contacts',
+                tr('Not in your contacts'),
                 style: TextStyle(fontSize: 12, color: textLight),
               ),
             ],
@@ -1830,7 +1827,7 @@ class _ChatScreenState extends State<ChatScreen> {
                       ),
                     )
                   : const Icon(Icons.person_add_alt_1),
-              label: const Text('Save contact'),
+              label: Text(tr('Save contact')),
               style: FilledButton.styleFrom(
                 backgroundColor: WebsColors.primaryGreen,
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1895,7 +1892,7 @@ class _ChatScreenState extends State<ChatScreen> {
         ),
         actions: [
           IconButton(
-            tooltip: 'Request location',
+            tooltip: tr('Request location'),
             icon: const Icon(Icons.share_location),
             onPressed: _isHandlingLocationRequest
                 ? null

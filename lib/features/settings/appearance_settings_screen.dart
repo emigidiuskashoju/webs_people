@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../../core/theme/webs_colors.dart';
@@ -41,14 +42,14 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Appearance')),
+      appBar: AppBar(title: Text(tr('Appearance'))),
       body: ListView(
         children: [
           const SizedBox(height: 12),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
             child: Text(
-              'Theme',
+              tr('Theme'),
               style: TextStyle(
                 fontSize: 14,
                 fontWeight: FontWeight.bold,
@@ -60,8 +61,8 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
             value: ThemeMode.system,
             groupValue: _themeMode,
             activeColor: WebsColors.primaryGreen,
-            title: const Text('System default'),
-            subtitle: const Text('Use your phone\'s light or dark mode'),
+            title: Text(tr('System default')),
+            subtitle: Text(tr('Use your phone\'s light or dark mode')),
             onChanged: (value) {
               if (value != null) _selectThemeMode(value);
             },
@@ -70,8 +71,8 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
             value: ThemeMode.light,
             groupValue: _themeMode,
             activeColor: WebsColors.primaryGreen,
-            title: const Text('Light'),
-            subtitle: const Text('Always use light mode'),
+            title: Text(tr('Light')),
+            subtitle: Text(tr('Always use light mode')),
             onChanged: (value) {
               if (value != null) _selectThemeMode(value);
             },
@@ -80,8 +81,8 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
             value: ThemeMode.dark,
             groupValue: _themeMode,
             activeColor: WebsColors.primaryGreen,
-            title: const Text('Dark'),
-            subtitle: const Text('Always use dark mode'),
+            title: Text(tr('Dark')),
+            subtitle: Text(tr('Always use dark mode')),
             onChanged: (value) {
               if (value != null) _selectThemeMode(value);
             },
@@ -90,7 +91,7 @@ class _AppearanceSettingsScreenState extends State<AppearanceSettingsScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
             child: Text(
-              'This setting is saved on this phone and does not require server storage.',
+              tr('This setting is saved on this phone and does not require server storage.'),
               style: Theme.of(context).textTheme.bodySmall?.copyWith(
                     color: WebsColors.textLight(context),
                   ),

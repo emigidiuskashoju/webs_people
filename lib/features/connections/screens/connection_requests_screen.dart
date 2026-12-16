@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '/core/theme/webs_colors.dart';
@@ -51,7 +52,7 @@ class _ConnectionRequestsScreenState extends State<ConnectionRequestsScreen> {
       await _service.acceptRequest(request.id);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Connection request accepted.')),
+        SnackBar(content: Text(tr('Connection request accepted.'))),
       );
       await _loadRequests();
     } catch (e) {
@@ -67,7 +68,7 @@ class _ConnectionRequestsScreenState extends State<ConnectionRequestsScreen> {
       await _service.rejectRequest(request.id);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Connection request rejected.')),
+        SnackBar(content: Text(tr('Connection request rejected.'))),
       );
       await _loadRequests();
     } catch (e) {
@@ -83,7 +84,7 @@ class _ConnectionRequestsScreenState extends State<ConnectionRequestsScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: const Text('Connection Requests')),
+      appBar: AppBar(title: Text(tr('Connection Requests'))),
       body: WebsBackground(child: SafeArea(child: _buildBody())),
     );
   }
@@ -133,7 +134,7 @@ class _ConnectionRequestsScreenState extends State<ConnectionRequestsScreen> {
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-                child: const Text('Try Again'),
+                child: Text(tr('Try Again')),
               ),
             ],
           ),
@@ -157,7 +158,7 @@ class _ConnectionRequestsScreenState extends State<ConnectionRequestsScreen> {
             const SizedBox(height: 16),
             Center(
               child: Text(
-                'No connection requests.',
+                tr('No connection requests.'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -200,7 +201,7 @@ class _ConnectionRequestsScreenState extends State<ConnectionRequestsScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Connection request',
+                  tr('Connection request'),
                   style: TextStyle(
                     fontSize: 16,
                     fontWeight: FontWeight.bold,
@@ -209,7 +210,7 @@ class _ConnectionRequestsScreenState extends State<ConnectionRequestsScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'User ID: ${request.senderId}',
+                  tr('User ID: {senderId}', {'senderId': request.senderId}),
                   style: TextStyle(color: WebsColors.textLight(context)),
                 ),
                 const SizedBox(height: 12),
@@ -225,8 +226,8 @@ class _ConnectionRequestsScreenState extends State<ConnectionRequestsScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text(
-                          'Reject',
+                        child: Text(
+                          tr('Reject'),
                           style: TextStyle(color: WebsColors.primaryGreen),
                         ),
                       ),
@@ -242,7 +243,7 @@ class _ConnectionRequestsScreenState extends State<ConnectionRequestsScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                         ),
-                        child: const Text('Accept'),
+                        child: Text(tr('Accept')),
                       ),
                     ),
                   ],

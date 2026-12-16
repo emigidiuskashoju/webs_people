@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -187,19 +188,19 @@ class MessageService {
       throw ApiException(
         streamed.statusCode == 413
             ? defaultMessageFor(413)
-            : 'Could not send the photo or voice note. Please try again.',
+            : tr('Could not send the photo or voice note. Please try again.'),
         statusCode: streamed.statusCode,
       );
     }
 
     final json = jsonDecode(body);
     if (json is! Map<String, dynamic>) {
-      throw const ApiException('Invalid media upload response.');
+      throw ApiException(tr('Invalid media upload response.'));
     }
     final mt = json['media_token']?.toString();
     final mime = json['media_mime']?.toString() ?? 'application/octet-stream';
     if (mt == null || mt.isEmpty) {
-      throw const ApiException('Media upload did not return a token.');
+      throw ApiException(tr('Media upload did not return a token.'));
     }
     return (token: mt, mime: mime);
   }

@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -55,7 +56,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
         setState(() => _codeController.text = match.group(1)!);
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No 6-digit code found on the clipboard.')),
+          SnackBar(content: Text(tr('No 6-digit code found on the clipboard.'))),
         );
       }
     } catch (_) {}
@@ -90,9 +91,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
       if (!verified) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
+          SnackBar(
             content: Text(
-              'The server did not confirm email verification.',
+              tr('The server did not confirm email verification.'),
             ),
           ),
         );
@@ -121,7 +122,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Verification error: ${e.message}',
+            tr('Verification error: {message}', {'message': e.message}),
           ),
         ),
       );
@@ -135,7 +136,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Verification error: $e'),
+          content: Text(tr('Verification error: {e}', {'e': e})),
           duration: const Duration(seconds: 8),
         ),
       );
@@ -167,9 +168,9 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
       }
 
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Text(
-            'A new verification code has been sent.',
+            tr('A new verification code has been sent.'),
           ),
         ),
       );
@@ -192,7 +193,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Resend error: $e'),
+          content: Text(tr('Resend error: {e}', {'e': e})),
         ),
       );
     } finally {
@@ -208,7 +209,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Verify Email'),
+        title: Text(tr('Verify Email')),
       ),
       body: SafeArea(
         child: Padding(
@@ -228,7 +229,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 const SizedBox(height: 24),
 
                 Text(
-                  'Check your email',
+                  tr('Check your email'),
                   textAlign: TextAlign.center,
                   style: Theme.of(context)
                       .textTheme
@@ -240,8 +241,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
 
                 const SizedBox(height: 12),
 
-                const Text(
-                  'We sent a 6-digit verification code to:',
+                Text(
+                  tr('We sent a 6-digit verification code to:'),
                   textAlign: TextAlign.center,
                 ),
 
@@ -271,7 +272,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                     fontWeight: FontWeight.bold,
                   ),
                   decoration: InputDecoration(
-                    labelText: 'Verification code',
+                    labelText: tr('Verification code'),
                     filled: true,
                     fillColor: WebsColors.softGreen(context),
                     counterText: '',
@@ -287,7 +288,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                       ),
                     ),
                     suffixIcon: IconButton(
-                      tooltip: 'Paste code',
+                      tooltip: tr('Paste code'),
                       icon: const Icon(
                         Icons.content_paste_rounded,
                         color: WebsColors.primaryGreen,
@@ -298,7 +299,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                   validator: (value) {
                     final code = value?.trim() ?? '';
                     if (!RegExp(r'^\d{6}$').hasMatch(code)) {
-                      return 'Enter the 6-digit code.';
+                      return tr('Enter the 6-digit code.');
                     }
                     return null;
                   },
@@ -309,7 +310,7 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                 OutlinedButton.icon(
                   onPressed: _pasteCode,
                   icon: const Icon(Icons.content_paste_rounded, size: 18),
-                  label: const Text('Paste code from email'),
+                  label: Text(tr('Paste code from email')),
                   style: OutlinedButton.styleFrom(
                     foregroundColor: WebsColors.primaryGreen,
                     side: const BorderSide(color: WebsColors.primaryGreen),
@@ -340,8 +341,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Text(
-                          'Verify Email',
+                      : Text(
+                          tr('Verify Email'),
                           style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
                         ),
                 ),
@@ -354,8 +355,8 @@ class _EmailVerificationScreenState extends State<EmailVerificationScreen> {
                     foregroundColor: WebsColors.primaryGreen,
                   ),
                   child: _isResending
-                      ? const Text('Sending...')
-                      : const Text('Resend verification code'),
+                      ? Text(tr('Sending...'))
+                      : Text(tr('Resend verification code')),
                 ),
               ],
             ),

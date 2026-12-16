@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/webs_colors.dart';
@@ -59,22 +60,21 @@ class _TermsScreenState extends State<TermsScreen> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Decline Terms?'),
-          content: const Text(
-            'You must agree to the Terms and Conditions '
-            'to use Webs.',
+          title: Text(tr('Decline Terms?')),
+          content: Text(
+            tr('You must agree to the Terms and Conditions to use Webs.'),
           ),
           actions: [
             TextButton(
               onPressed: () => Navigator.of(dialogContext).pop(false),
-              child: const Text('Cancel'),
+              child: Text(tr('Cancel')),
             ),
             FilledButton(
               onPressed: () => Navigator.of(dialogContext).pop(true),
               style: FilledButton.styleFrom(
                 backgroundColor: Colors.redAccent,
               ),
-              child: const Text('Decline'),
+              child: Text(tr('Decline')),
             ),
           ],
         );
@@ -101,8 +101,8 @@ class _TermsScreenState extends State<TermsScreen> {
         foregroundColor: Colors.white,
         elevation: 0,
         centerTitle: false,
-        title: const Text(
-          'Terms & Conditions',
+        title: Text(
+          tr('Terms & Conditions'),
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -149,7 +149,7 @@ class _TermsScreenState extends State<TermsScreen> {
                     ),
                     const SizedBox(height: 20),
                     Text(
-                      'Welcome to Webs',
+                      tr('Welcome to Webs'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 24,
@@ -159,8 +159,7 @@ class _TermsScreenState extends State<TermsScreen> {
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Please read these Terms and Conditions '
-                      'carefully before continuing.',
+                      tr('Please read these Terms and Conditions carefully before continuing.'),
                       textAlign: TextAlign.center,
                       style: TextStyle(
                         fontSize: 14,
@@ -172,114 +171,69 @@ class _TermsScreenState extends State<TermsScreen> {
 
                     _Section(
                       number: '1',
-                      title: 'About Webs',
+                      title: tr('About Webs'),
                       body:
-                          'Webs is a communication and device '
-                          'security platform that lets you chat, call, '
-                          'share your location with people you trust, '
-                          'and protect your phone against loss or theft.',
+                          tr('Webs is a communication and device security platform that lets you chat, call, share your location with people you trust, and protect your phone against loss or theft.'),
                     ),
 
                     _Section(
                       number: '2',
-                      title: 'Safe and Secure Connections',
+                      title: tr('Safe and Secure Connections'),
                       body:
-                          'Webs provides a 98% safe and secure '
-                          'connection between people using the app. '
-                          'Messages, calls, and location sharing are '
-                          'protected by modern encryption, authenticated '
-                          'accounts, and verified identities.\n\n'
-                          'While we work hard to keep every interaction '
-                          'secure, no system can guarantee 100% safety. '
-                          'You are responsible for protecting your '
-                          'password, your device, and your account '
-                          'credentials.',
+                          tr('Webs provides a 98% safe and secure connection between people using the app. Messages, calls, and location sharing are protected by modern encryption, authenticated accounts, and verified identities.\n\nWhile we work hard to keep every interaction secure, no system can guarantee 100% safety. You are responsible for protecting your password, your device, and your account credentials.'),
                       highlight:
                           '98% safe and secure connection between people.',
                     ),
 
                     _Section(
                       number: '3',
-                      title: 'Device Recovery',
+                      title: tr('Device Recovery'),
                       body:
-                          'If your phone is lost or stolen, Webs '
-                          'gives you tools to help recover it. You can '
-                          'remotely view its location, enable Lost Mode, '
-                          'and receive updates even if the phone is offline.\n\n'
-                          'Because a lost phone may not always be online, '
-                          'connected to GPS, or powered on, Webs '
-                          'can give you an 80% chance of accessing its '
-                          'last known location and status.',
+                          tr('If your phone is lost or stolen, Webs gives you tools to help recover it. You can remotely view its location, enable Lost Mode, and receive updates even if the phone is offline.\n\nBecause a lost phone may not always be online, connected to GPS, or powered on, Webs can give you an 80% chance of accessing its last known location and status.'),
                       highlight:
                           '80% access to your lost or stolen phone.',
                     ),
 
                     _Section(
                       number: '4',
-                      title: 'Your Privacy',
+                      title: tr('Your Privacy'),
                       body:
-                          'Your messages, contacts, and locations stay '
-                          'on your phone whenever possible. Information '
-                          'is only sent to the server when it is needed '
-                          'to deliver a message, share your location '
-                          'with a person you have approved, or recover '
-                          'a lost device.',
+                          tr('Your messages, contacts, and locations stay on your phone whenever possible. Information is only sent to the server when it is needed to deliver a message, share your location with a person you have approved, or recover a lost device.'),
                     ),
 
                     _Section(
                       number: '5',
-                      title: 'Your Responsibilities',
+                      title: tr('Your Responsibilities'),
                       body:
-                          'By using Webs you agree to:\n\n'
-                          '• Use the app only for lawful purposes.\n'
-                          '• Not send threats, abuse, or spam.\n'
-                          '• Not attempt to hack, reverse-engineer, or '
-                          'misuse the service.\n'
-                          '• Only share your location with people you '
-                          'trust.\n'
-                          '• Keep your account password private.',
+                          tr('By using Webs you agree to:\n\n• Use the app only for lawful purposes.\n• Not send threats, abuse, or spam.\n• Not attempt to hack, reverse-engineer, or misuse the service.\n• Only share your location with people you trust.\n• Keep your account password private.'),
                     ),
 
                     _Section(
                       number: '6',
-                      title: 'Location Sharing',
+                      title: tr('Location Sharing'),
                       body:
-                          'Webs lets you share your location with '
-                          'another user only after both of you accept a '
-                          'sharing request. You can stop sharing at any '
-                          'time. Sharing does not happen in the '
-                          'background unless you have enabled it.',
+                          tr('Webs lets you share your location with another user only after both of you accept a sharing request. You can stop sharing at any time. Sharing does not happen in the background unless you have enabled it.'),
                     ),
 
                     _Section(
                       number: '7',
-                      title: 'Limitations',
+                      title: tr('Limitations'),
                       body:
-                          'Webs is provided "as is". We do our '
-                          'best to keep the service reliable, but we '
-                          'cannot promise it will always be available or '
-                          'free of errors. We are not responsible for '
-                          'losses caused by network problems, device '
-                          'failures, or events outside our control.',
+                          tr('Webs is provided "as is". We do our best to keep the service reliable, but we cannot promise it will always be available or free of errors. We are not responsible for losses caused by network problems, device failures, or events outside our control.'),
                     ),
 
                     _Section(
                       number: '8',
-                      title: 'Changes to These Terms',
+                      title: tr('Changes to These Terms'),
                       body:
-                          'We may update these Terms and Conditions from '
-                          'time to time. When we do, the app will show '
-                          'you the new version and ask you to agree again '
-                          'before you continue.',
+                          tr('We may update these Terms and Conditions from time to time. When we do, the app will show you the new version and ask you to agree again before you continue.'),
                     ),
 
                     _Section(
                       number: '9',
-                      title: 'Contact',
+                      title: tr('Contact'),
                       body:
-                          'If you have questions about these Terms, '
-                          'please contact us through the app or by email '
-                          'at support@webspeople.app.',
+                          tr('If you have questions about these Terms, please contact us through the app or by email at support@webspeople.app.'),
                     ),
 
                     const SizedBox(height: 24),
@@ -307,10 +261,8 @@ class _TermsScreenState extends State<TermsScreen> {
                           Expanded(
                             child: Text(
                               _hasReachedEnd
-                                  ? 'You have reached the end. '
-                                      'Please confirm your agreement below.'
-                                  : 'Please scroll to the bottom '
-                                      'to continue.',
+                                  ? tr('You have reached the end. Please confirm your agreement below.')
+                                  : tr('Please scroll to the bottom to continue.'),
                               style: TextStyle(
                                 color: WebsColors.textDark(context),
                                 fontSize: 13,
@@ -375,7 +327,7 @@ class _TermsScreenState extends State<TermsScreen> {
                     ),
                     Expanded(
                       child: Text(
-                        'I have read and agree to the Terms and Conditions.',
+                        tr('I have read and agree to the Terms and Conditions.'),
                         style: TextStyle(
                           fontSize: 13,
                           color: _hasReachedEnd
@@ -402,8 +354,8 @@ class _TermsScreenState extends State<TermsScreen> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: const Text(
-                      'Decline',
+                    child: Text(
+                      tr('Decline'),
                       style: TextStyle(
                         color: Colors.redAccent,
                         fontWeight: FontWeight.bold,
@@ -423,8 +375,8 @@ class _TermsScreenState extends State<TermsScreen> {
                         borderRadius: BorderRadius.circular(14),
                       ),
                     ),
-                    child: const Text(
-                      'Agree and Continue',
+                    child: Text(
+                      tr('Agree and Continue'),
                       style: TextStyle(
                         fontSize: 15,
                         fontWeight: FontWeight.bold,

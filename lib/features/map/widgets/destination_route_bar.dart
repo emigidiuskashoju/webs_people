@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/webs_colors.dart';
@@ -71,7 +72,7 @@ class DestinationRouteBar extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  'Tap Reroute if you took a different road.',
+                  tr('Tap Reroute if you took a different road.'),
                   style: TextStyle(
                     fontSize: 11,
                     color: WebsColors.textLight(context),
@@ -100,7 +101,7 @@ class DestinationRouteBar extends StatelessWidget {
             FilledButton.icon(
               onPressed: onReroute,
               icon: const Icon(Icons.refresh, size: 16),
-              label: const Text('Reroute'),
+              label: Text(tr('Reroute')),
               style: FilledButton.styleFrom(
                 backgroundColor: WebsColors.primaryGreen,
                 padding: const EdgeInsets.symmetric(
@@ -117,7 +118,7 @@ class DestinationRouteBar extends StatelessWidget {
               ),
             ),
           IconButton(
-            tooltip: 'Clear',
+            tooltip: tr('Clear'),
             onPressed: onClear,
             icon: Icon(
               Icons.close,

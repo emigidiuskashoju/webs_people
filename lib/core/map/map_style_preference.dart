@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// The map styles the user can pick from.
@@ -31,13 +32,13 @@ extension MapStyleKindInfo on MapStyleKind {
   String get description {
     switch (this) {
       case MapStyleKind.defaultStyle:
-        return 'Standard street map';
+        return tr('Standard street map');
       case MapStyleKind.satellite:
-        return 'Satellite with street names';
+        return tr('Satellite with street names');
       case MapStyleKind.terrain:
-        return 'Hills, trails and nature';
+        return tr('Hills, trails and nature');
       case MapStyleKind.satelliteHd:
-        return 'High-detail satellite imagery';
+        return tr('High-detail satellite imagery');
     }
   }
 

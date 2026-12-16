@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -549,8 +550,7 @@ class _MapScreenState extends State<MapScreen> {
         backgroundColor: WebsColors.primaryGreen,
         duration: const Duration(seconds: 6),
         content: Text(
-          'You have met! ${widget.name} is '
-          'about ${meters.round()} m away.',
+          tr('You have met! {name} is about {meters} m away.', {'name': widget.name, 'meters': meters.round()}),
         ),
       ),
     );
@@ -563,7 +563,7 @@ class _MapScreenState extends State<MapScreen> {
   }
 
   String _formatStaleness(Duration d) {
-    if (d.inSeconds < 30) return 'LIVE';
+    if (d.inSeconds < 30) return tr('LIVE');
     if (d.inMinutes < 60) return '${d.inMinutes}m ago';
     if (d.inHours < 24) return '${d.inHours}h ago';
     return '${d.inDays}d ago';
@@ -779,7 +779,7 @@ class _MapScreenState extends State<MapScreen> {
       }
     } on TimeoutException {
       if (mounted) {
-        setState(() => _error = 'Request took too long. Retrying...');
+        setState(() => _error = tr('Request took too long. Retrying...'));
       }
     } catch (e) {
       if (mounted) {
@@ -815,7 +815,7 @@ class _MapScreenState extends State<MapScreen> {
   Future<void> _requestOtherPersonLocation() async {
     final code = _codeController.text.trim();
     if (code.length != 6) {
-      _showMessage('Enter the 6-digit location code.');
+      _showMessage(tr('Enter the 6-digit location code.'));
       return;
     }
     if (_requesting) return;
@@ -831,7 +831,7 @@ class _MapScreenState extends State<MapScreen> {
       if (!mounted) return;
       setState(() => _activeRequest = request);
       _codeController.clear();
-      _showMessage('Location request sent in Webs.');
+      _showMessage(tr('Location request sent in Webs.'));
     } catch (e) {
       if (!mounted) return;
       _showMessage(_cleanError(e));
@@ -1034,7 +1034,7 @@ class _MapScreenState extends State<MapScreen> {
         _customRouteRemainingPoints = [];
         _customRouteRemainingDistance = 0;
       });
-      _showMessage('Custom route completed.');
+      _showMessage(tr('Custom route completed.'));
       return;
     }
     setState(() {
@@ -1048,12 +1048,12 @@ class _MapScreenState extends State<MapScreen> {
     final request = _activeRequest;
     if (request == null || !request.isAccepted) {
       _showMessage(
-        'Location sharing must be accepted before creating a custom route.',
+        tr('Location sharing must be accepted before creating a custom route.'),
       );
       return;
     }
     if (_routePoints.length < 2) {
-      _showMessage('Add at least 2 points to create a route.');
+      _showMessage(tr('Add at least 2 points to create a route.'));
       return;
     }
     setState(() {
@@ -1086,7 +1086,7 @@ class _MapScreenState extends State<MapScreen> {
         _routePoints = [];
       });
       _showMessage(
-        'Custom route generated: ${_formatDistance(route.totalDistanceMeters)}',
+        tr('Custom route generated: {distance}', {'distance': _formatDistance(route.totalDistanceMeters)}),
       );
     } catch (e) {
       if (!mounted) return;
@@ -1102,7 +1102,7 @@ class _MapScreenState extends State<MapScreen> {
   void _startCustomRouteMode() {
     final request = _activeRequest;
     if (request == null || !request.isAccepted) {
-      _showMessage('Accept location sharing first.');
+      _showMessage(tr('Accept location sharing first.'));
       return;
     }
     setState(() {
@@ -1152,7 +1152,7 @@ class _MapScreenState extends State<MapScreen> {
   void _moveToOtherLocation() {
     final location = _otherLocation;
     if (location == null) {
-      _showMessage('Other person\'s location is not available yet.');
+      _showMessage(tr('Other person\'s location is not available yet.'));
       return;
     }
     _mapController.move(location, 17);
@@ -1171,22 +1171,21 @@ class _MapScreenState extends State<MapScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('End location sharing?'),
+        title: Text(tr('End location sharing?')),
         content: Text(
-          'You and ${widget.name} will no longer see each '
-          'other\'s location.',
+          tr('You and {name} will no longer see each other\'s location.', {'name': widget.name}),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(
               backgroundColor: Colors.redAccent,
             ),
-            child: const Text('End'),
+            child: Text(tr('End')),
           ),
         ],
       ),
@@ -1207,7 +1206,7 @@ class _MapScreenState extends State<MapScreen> {
         _otherLocationUpdatedAt = null;
       });
 
-      _showMessage('Location sharing ended.');
+      _showMessage(tr('Location sharing ended.'));
     } catch (e) {
       if (!mounted) return;
       _showMessage(_cleanError(e));
@@ -1225,7 +1224,7 @@ class _MapScreenState extends State<MapScreen> {
     if (dateTime == null) return '';
     final hour = dateTime.hour.toString().padLeft(2, '0');
     final minute = dateTime.minute.toString().padLeft(2, '0');
-    return 'Changes automatically at $hour:$minute';
+    return tr('Changes automatically at {hour}:{minute}', {'hour': hour, 'minute': minute});
   }
 
   String _formatDistance(double meters) {
@@ -1235,16 +1234,16 @@ class _MapScreenState extends State<MapScreen> {
 
   String _requestStatusText() {
     final request = _activeRequest;
-    if (request == null) return 'No location request';
+    if (request == null) return tr('No location request');
     switch (request.status) {
       case LocationRequestStatus.pending:
-        return 'Location request pending';
+        return tr('Location request pending');
       case LocationRequestStatus.accepted:
-        return 'Location sharing active';
+        return tr('Location sharing active');
       case LocationRequestStatus.denied:
-        return 'Location request denied';
+        return tr('Location request denied');
       case LocationRequestStatus.expired:
-        return 'Location request expired';
+        return tr('Location request expired');
     }
   }
 
@@ -1256,7 +1255,7 @@ class _MapScreenState extends State<MapScreen> {
     final name = _currentUserName?.trim() ?? '';
     return PersonPin(
       photoUrl: _currentUserPhotoUrl ?? widget.currentUserPhotoUrl,
-      fallbackInitial: name.isNotEmpty ? name : 'Me',
+      fallbackInitial: name.isNotEmpty ? name : tr('Me'),
       ringColor: _meRing,
       fillColor: _meFill,
       size: _pinCircleDiameter,
@@ -1327,7 +1326,7 @@ class _MapScreenState extends State<MapScreen> {
     final myName = _currentUserName?.trim() ?? '';
     return PairMarker(
       firstPhotoUrl: _currentUserPhotoUrl ?? widget.currentUserPhotoUrl,
-      firstInitial: myName.isNotEmpty ? myName : 'Me',
+      firstInitial: myName.isNotEmpty ? myName : tr('Me'),
       firstColor: _meRing,
       secondPhotoUrl: widget.otherUserPhotoUrl,
       secondInitial: widget.name,
@@ -1377,7 +1376,7 @@ class _MapScreenState extends State<MapScreen> {
   Widget _buildFreshnessBadge() {
     final staleness = _otherStaleness;
     final color = _stalenessColor(staleness);
-    final text = staleness == null ? 'NO DATA' : _formatStaleness(staleness);
+    final text = staleness == null ? tr('NO DATA') : _formatStaleness(staleness);
 
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
@@ -1434,7 +1433,7 @@ class _MapScreenState extends State<MapScreen> {
               ),
               const SizedBox(height: 14),
               Text(
-                'Location sharing',
+                tr('Location sharing'),
                 style: TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
@@ -1514,7 +1513,7 @@ class _MapScreenState extends State<MapScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'My location code',
+            tr('My location code'),
             style: TextStyle(
               fontWeight: FontWeight.bold,
               color: WebsColors.textDark(context),
@@ -1523,7 +1522,7 @@ class _MapScreenState extends State<MapScreen> {
           const SizedBox(height: 8),
           if (_dailyCodeLoading)
             Text(
-              'Loading your daily location code...',
+              tr('Loading your daily location code...'),
               style: TextStyle(color: WebsColors.textLight(context)),
             )
           else if (_dailyCode != null)
@@ -1541,7 +1540,7 @@ class _MapScreenState extends State<MapScreen> {
                   ),
                 ),
                 IconButton(
-                  tooltip: 'Copy code',
+                  tooltip: tr('Copy code'),
                   icon: const Icon(Icons.copy,
                       color: WebsColors.primaryGreen),
                   onPressed: () async {
@@ -1549,14 +1548,14 @@ class _MapScreenState extends State<MapScreen> {
                       ClipboardData(text: _dailyCode!),
                     );
                     if (!mounted) return;
-                    _showMessage('Location code copied.');
+                    _showMessage(tr('Location code copied.'));
                   },
                 ),
               ],
             )
           else
             Text(
-              'Your daily location code could not be loaded.',
+              tr('Your daily location code could not be loaded.'),
               style: TextStyle(color: WebsColors.textLight(context)),
             ),
           if (_dailyCodeExpiresAt != null)
@@ -1572,7 +1571,7 @@ class _MapScreenState extends State<MapScreen> {
             ),
           const SizedBox(height: 6),
           Text(
-            'This code changes automatically every 24 hours.',
+            tr('This code changes automatically every 24 hours.'),
             style: TextStyle(
               color: WebsColors.textLight(context),
               fontSize: 12,
@@ -1589,7 +1588,7 @@ class _MapScreenState extends State<MapScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Request another person\'s location',
+            tr('Request another person\'s location'),
             style: TextStyle(
               fontWeight: FontWeight.bold,
               color: WebsColors.textDark(context),
@@ -1597,7 +1596,7 @@ class _MapScreenState extends State<MapScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Enter their 6-digit Webs location code.',
+            tr('Enter their 6-digit Webs location code.'),
             style: TextStyle(color: WebsColors.textLight(context)),
           ),
           const SizedBox(height: 12),
@@ -1606,7 +1605,7 @@ class _MapScreenState extends State<MapScreen> {
             keyboardType: TextInputType.number,
             maxLength: 6,
             decoration: InputDecoration(
-              labelText: '6-digit code',
+              labelText: tr('6-digit code'),
               labelStyle:
                   TextStyle(color: WebsColors.textLight(context)),
               filled: true,
@@ -1639,7 +1638,7 @@ class _MapScreenState extends State<MapScreen> {
                       ),
                     )
                   : const Icon(Icons.location_searching),
-              label: const Text('Request location'),
+              label: Text(tr('Request location')),
               style: FilledButton.styleFrom(
                 backgroundColor: WebsColors.primaryGreen,
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -1664,7 +1663,7 @@ class _MapScreenState extends State<MapScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${widget.name}\'s location',
+              tr('{name}\'s location', {'name': widget.name}),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: WebsColors.textDark(context),
@@ -1684,8 +1683,8 @@ class _MapScreenState extends State<MapScreen> {
                 Expanded(
                   child: Text(
                     request.isExpired
-                        ? 'Location request expired.'
-                        : 'Location sharing ended.',
+                        ? tr('Location request expired.')
+                        : tr('Location sharing ended.'),
                     style: TextStyle(
                       color: WebsColors.textLight(context),
                     ),
@@ -1704,7 +1703,7 @@ class _MapScreenState extends State<MapScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${widget.name}\'s location',
+              tr('{name}\'s location', {'name': widget.name}),
               style: TextStyle(
                 fontWeight: FontWeight.bold,
                 color: WebsColors.textDark(context),
@@ -1713,8 +1712,8 @@ class _MapScreenState extends State<MapScreen> {
             const SizedBox(height: 8),
             Text(
               request.isPending
-                  ? 'Waiting for ${widget.name} to accept your request...'
-                  : 'Location request is not active.',
+                  ? tr('Waiting for {name} to accept your request...', {'name': widget.name})
+                  : tr('Location request is not active.'),
               style: TextStyle(color: WebsColors.textLight(context)),
             ),
           ],
@@ -1733,7 +1732,7 @@ class _MapScreenState extends State<MapScreen> {
             children: [
               Expanded(
                 child: Text(
-                  '${widget.name}\'s location',
+                  tr('{name}\'s location', {'name': widget.name}),
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: WebsColors.textDark(context),
@@ -1762,8 +1761,7 @@ class _MapScreenState extends State<MapScreen> {
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
-                        'Waiting for ${widget.name}\'s phone to '
-                        'upload its location...',
+                        tr('Waiting for {name}\'s phone to upload its location...', {'name': widget.name}),
                         style: TextStyle(
                           color: WebsColors.textLight(context),
                           fontSize: 13,
@@ -1774,8 +1772,7 @@ class _MapScreenState extends State<MapScreen> {
                 ),
                 const SizedBox(height: 12),
                 Text(
-                  'This can take a few moments. It updates '
-                  'automatically every 8 seconds.',
+                  tr('This can take a few moments. It updates automatically every 8 seconds.'),
                   style: TextStyle(
                     color: WebsColors.textLight(context),
                     fontSize: 12,
@@ -1790,8 +1787,8 @@ class _MapScreenState extends State<MapScreen> {
                       Icons.refresh,
                       color: WebsColors.primaryGreen,
                     ),
-                    label: const Text(
-                      'Refresh now',
+                    label: Text(
+                      tr('Refresh now'),
                       style: TextStyle(color: WebsColors.primaryGreen),
                     ),
                     style: OutlinedButton.styleFrom(
@@ -1829,9 +1826,7 @@ class _MapScreenState extends State<MapScreen> {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'This is the last known location. '
-                        '${widget.name}\'s phone may be offline or '
-                        'the app may be closed.',
+                        tr('This is the last known location. {name}\'s phone may be offline or the app may be closed.', {'name': widget.name}),
                         style: TextStyle(
                           fontSize: 12,
                           color: Colors.orange.shade900,
@@ -1846,25 +1841,24 @@ class _MapScreenState extends State<MapScreen> {
             ],
 
             Text(
-              'Latitude: '
-              '${_otherLocation!.latitude.toStringAsFixed(6)}',
+              tr('Latitude: {latitude}', {'latitude': _otherLocation!.latitude.toStringAsFixed(6)}),
               style: TextStyle(color: WebsColors.textDark(context)),
             ),
             Text(
-              'Longitude: '
-              '${_otherLocation!.longitude.toStringAsFixed(6)}',
+              tr('Longitude: {longitude}', {'longitude': _otherLocation!.longitude.toStringAsFixed(6)}),
               style: TextStyle(color: WebsColors.textDark(context)),
             ),
             if (_otherAccuracy != null)
               Text(
-                'Accuracy: ${_otherAccuracy!.toStringAsFixed(1)} m',
+                tr('Accuracy: {_otherAccuracy} m', {'_otherAccuracy': _otherAccuracy!.toStringAsFixed(1)}),
                 style: TextStyle(color: WebsColors.textDark(context)),
               ),
             if (_otherLocationUpdatedAt != null)
               Text(
-                'Updated: '
-                '${_otherLocationUpdatedAt!.hour.toString().padLeft(2, '0')}:'
-                '${_otherLocationUpdatedAt!.minute.toString().padLeft(2, '0')}',
+                tr('Updated: {time}', {
+                  'time': '${_otherLocationUpdatedAt!.hour.toString().padLeft(2, '0')}:'
+                      '${_otherLocationUpdatedAt!.minute.toString().padLeft(2, '0')}',
+                }),
                 style: TextStyle(color: WebsColors.textDark(context)),
               ),
             const SizedBox(height: 12),
@@ -1874,7 +1868,7 @@ class _MapScreenState extends State<MapScreen> {
                   child: FilledButton.icon(
                     onPressed: _refreshOtherLocation,
                     icon: const Icon(Icons.refresh),
-                    label: const Text('Refresh'),
+                    label: Text(tr('Refresh')),
                     style: FilledButton.styleFrom(
                       backgroundColor: WebsColors.primaryGreen,
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1892,8 +1886,8 @@ class _MapScreenState extends State<MapScreen> {
                       Icons.person_pin_circle,
                       color: WebsColors.primaryGreen,
                     ),
-                    label: const Text(
-                      'Show',
+                    label: Text(
+                      tr('Show'),
                       style: TextStyle(color: WebsColors.primaryGreen),
                     ),
                     style: OutlinedButton.styleFrom(
@@ -1919,8 +1913,8 @@ class _MapScreenState extends State<MapScreen> {
                       Icons.cancel_outlined,
                       color: Colors.redAccent,
                     ),
-                    label: const Text(
-                      'Cancel',
+                    label: Text(
+                      tr('Cancel'),
                       style: TextStyle(color: Colors.redAccent),
                     ),
                     style: OutlinedButton.styleFrom(
@@ -1937,7 +1931,7 @@ class _MapScreenState extends State<MapScreen> {
                   child: FilledButton.icon(
                     onPressed: _endLocationSharing,
                     icon: const Icon(Icons.check_circle_outline),
-                    label: const Text('Complete'),
+                    label: Text(tr('Complete')),
                     style: FilledButton.styleFrom(
                       backgroundColor: WebsColors.primaryGreen,
                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -1972,7 +1966,7 @@ class _MapScreenState extends State<MapScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Custom Route',
+            tr('Custom Route'),
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 17,
@@ -1981,9 +1975,7 @@ class _MapScreenState extends State<MapScreen> {
           ),
           const SizedBox(height: 6),
           Text(
-            'Draw a route manually on the map '
-            'when the normal map route does not show '
-            'the path you want the other person to follow.',
+            tr('Draw a route manually on the map when the normal map route does not show the path you want the other person to follow.'),
             style: TextStyle(color: WebsColors.textLight(context)),
           ),
           const SizedBox(height: 12),
@@ -1998,7 +1990,7 @@ class _MapScreenState extends State<MapScreen> {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    'Route shared with ${widget.name}.',
+                    tr('Route shared with {name}.', {'name': widget.name}),
                     style: TextStyle(
                       color: WebsColors.textDark(context),
                     ),
@@ -2008,14 +2000,12 @@ class _MapScreenState extends State<MapScreen> {
             ),
             const SizedBox(height: 10),
             Text(
-              'Total distance: '
-              '${_formatDistance(_customRoute!.totalDistanceMeters)}',
+              tr('Total distance: {totalDistanceMeters}', {'totalDistanceMeters': _formatDistance(_customRoute!.totalDistanceMeters)}),
               style: TextStyle(color: WebsColors.textDark(context)),
             ),
             const SizedBox(height: 4),
             Text(
-              'Remaining: '
-              '${_formatDistance(_customRouteRemainingDistance ?? 0)}',
+              tr('Remaining: {_customRouteRemainingDistance}', {'_customRouteRemainingDistance': _formatDistance(_customRouteRemainingDistance ?? 0)}),
               style: const TextStyle(fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
@@ -2029,8 +2019,8 @@ class _MapScreenState extends State<MapScreen> {
                       Icons.refresh,
                       color: WebsColors.primaryGreen,
                     ),
-                    label: const Text(
-                      'Refresh',
+                    label: Text(
+                      tr('Refresh'),
                       style: TextStyle(
                         color: WebsColors.primaryGreen,
                       ),
@@ -2053,8 +2043,8 @@ class _MapScreenState extends State<MapScreen> {
                       Icons.clear,
                       color: WebsColors.primaryGreen,
                     ),
-                    label: const Text(
-                      'Hide',
+                    label: Text(
+                      tr('Hide'),
                       style: TextStyle(
                         color: WebsColors.primaryGreen,
                       ),
@@ -2082,9 +2072,7 @@ class _MapScreenState extends State<MapScreen> {
                 color: WebsColors.softGreen(context),
               ),
               child: Text(
-                'Custom route mode is ON.\n'
-                'Tap the map to add points.\n'
-                'Points added: ${_routePoints.length}',
+                tr('Custom route mode is ON.\nTap the map to add points.\nPoints added: {_routePoints}', {'_routePoints': _routePoints.length}),
                 style: TextStyle(color: WebsColors.textDark(context)),
               ),
             ),
@@ -2100,8 +2088,8 @@ class _MapScreenState extends State<MapScreen> {
                       Icons.undo,
                       color: WebsColors.primaryGreen,
                     ),
-                    label: const Text(
-                      'Undo',
+                    label: Text(
+                      tr('Undo'),
                       style: TextStyle(
                         color: WebsColors.primaryGreen,
                       ),
@@ -2124,8 +2112,8 @@ class _MapScreenState extends State<MapScreen> {
                       Icons.close,
                       color: WebsColors.primaryGreen,
                     ),
-                    label: const Text(
-                      'Cancel',
+                    label: Text(
+                      tr('Cancel'),
                       style: TextStyle(
                         color: WebsColors.primaryGreen,
                       ),
@@ -2162,8 +2150,8 @@ class _MapScreenState extends State<MapScreen> {
                     : const Icon(Icons.route),
                 label: Text(
                   _customRouteGenerating
-                      ? 'Generating route...'
-                      : 'Generate Route',
+                      ? tr('Generating route...')
+                      : tr('Generate Route'),
                 ),
                 style: FilledButton.styleFrom(
                   backgroundColor: WebsColors.primaryGreen,
@@ -2180,7 +2168,7 @@ class _MapScreenState extends State<MapScreen> {
               child: FilledButton.icon(
                 onPressed: _startCustomRouteMode,
                 icon: const Icon(Icons.edit_road),
-                label: const Text('Draw Custom Route'),
+                label: Text(tr('Draw Custom Route')),
                 style: FilledButton.styleFrom(
                   backgroundColor: WebsColors.primaryGreen,
                   padding: const EdgeInsets.symmetric(vertical: 14),
@@ -2210,22 +2198,22 @@ class _MapScreenState extends State<MapScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Map'),
+        title: Text(tr('Map')),
         actions: [
           if (_activeDestination != null)
             IconButton(
               onPressed: _moveToDestination,
-              tooltip: 'Destination',
+              tooltip: tr('Destination'),
               icon: const Icon(Icons.flag),
             ),
           IconButton(
             onPressed: _moveToCurrentLocation,
-            tooltip: 'My location',
+            tooltip: tr('My location'),
             icon: const Icon(Icons.my_location),
           ),
           IconButton(
             onPressed: _pickMapStyle,
-            tooltip: 'Map style',
+            tooltip: tr('Map style'),
             icon: const Icon(Icons.layers_outlined),
           ),
         ],

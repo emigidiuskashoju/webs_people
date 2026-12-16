@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '/core/theme/webs_colors.dart';
@@ -16,19 +17,19 @@ class _ContactsTestScreenState extends State<ContactsTestScreen> {
   final ContactMatchingService _matchingService = ContactMatchingService();
 
   List<ContactMatch> _matches = [];
-  String _message = 'Press the button to find Webs users.';
+  String _message = tr('Press the button to find Webs users.');
   bool _loading = false;
 
   Future<void> _findUsers() async {
     setState(() {
       _loading = true;
-      _message = 'Reading contacts...';
+      _message = tr('Reading contacts...');
     });
     try {
       final matches = await _matchingService.findWebsPeople();
       setState(() {
         _matches = matches;
-        _message = '${matches.length} Webs users found.';
+        _message = tr('{matches} Webs users found.', {'matches': matches.length});
       });
     } catch (e) {
       setState(() => _message = e.toString());
@@ -42,7 +43,7 @@ class _ContactsTestScreenState extends State<ContactsTestScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: const Text('Find People')),
+      appBar: AppBar(title: Text(tr('Find People'))),
       body: WebsBackground(
         child: SafeArea(
           child: Padding(
@@ -77,7 +78,7 @@ class _ContactsTestScreenState extends State<ContactsTestScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Text(
-                          'Webs will check your phone contacts for registered Webs users.',
+                          tr('Webs will check your phone contacts for registered Webs users.'),
                           style: TextStyle(
                             color: WebsColors.textDark(context),
                             height: 1.4,
@@ -98,7 +99,7 @@ class _ContactsTestScreenState extends State<ContactsTestScreen> {
                     ),
                   ),
                   child: Text(
-                    _loading ? 'Searching...' : 'Find Webs Users',
+                    _loading ? 'Searching...' : tr('Find Webs Users'),
                     style: const TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.white,

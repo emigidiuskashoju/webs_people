@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -209,7 +210,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
     final serverId = _announcement!['id'] ?? 0;
     await prefs.setInt('last_seen_announcement_id', serverId);
 
-    final title = _announcement!['title'] ?? 'Webs Update';
+    final title = _announcement!['title'] ?? tr('Webs Update');
     final body = _announcement!['body'] ?? '';
     final imageUrl = _announcement!['image_url'];
 
@@ -223,7 +224,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
               children: [
                 const Icon(Icons.verified, color: Color(0xFF25D366), size: 20),
                 const SizedBox(width: 8),
-                const Text('Webs'),
+                Text('Webs'),
               ],
             ),
           ),
@@ -419,7 +420,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
       // chat so the messages can be read.
       final displayName = phone.isNotEmpty
           ? phone
-          : (name.isNotEmpty ? name : 'Webs user');
+          : (name.isNotEmpty ? name : tr('Webs user'));
       if (name.isNotEmpty) registeredNames[key] = name;
 
       users[key] = ContactMatchUser(
@@ -496,7 +497,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
     final id = currentUser['id'];
 
     if (id is! int) {
-      throw const ApiException('Invalid current user data.');
+      throw ApiException(tr('Invalid current user data.'));
     }
 
     _currentUserId = id;
@@ -689,7 +690,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Row(
+        title: Row(
           children: [
             Icon(Icons.hub),
             SizedBox(width: 10),
@@ -699,7 +700,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
         actions: [
           IconButton(
             onPressed: _showAccountSwitcher,
-            tooltip: 'Switch account',
+            tooltip: tr('Switch account'),
             icon: const Icon(Icons.swap_horiz),
           ),
           const SizedBox(width: 8),
@@ -725,7 +726,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
     if (!mounted) return;
 
     if (accounts.isEmpty) {
-      _showMessage('No other saved accounts are available.');
+      _showMessage(tr('No other saved accounts are available.'));
       return;
     }
 
@@ -749,18 +750,18 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Switch account',
+                      tr('Switch account'),
                       style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: WebsColors.textDark(context)),
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      'Choose a saved Webs account, or remove one.',
+                      tr('Choose a saved Webs account, or remove one.'),
                       style: TextStyle(color: WebsColors.textLight(context)),
                     ),
                     const SizedBox(height: 16),
                     ...working.map((account) {
                       final isCurrent = account.token == currentToken;
-                      final displayName = account.name.trim().isNotEmpty ? account.name.trim() : 'Webs user';
+                      final displayName = account.name.trim().isNotEmpty ? account.name.trim() : tr('Webs user');
 
                       return ListTile(
                         contentPadding: EdgeInsets.zero,
@@ -792,7 +793,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                           style: TextStyle(color: WebsColors.textLight(context)),
                         ),
                         trailing: IconButton(
-                          tooltip: 'Remove account',
+                          tooltip: tr('Remove account'),
                           icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
                           onPressed: () async {
                             final removed = await _confirmRemoveAccount(account, isCurrent);
@@ -813,7 +814,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 8),
                         child: Text(
-                          'No saved accounts.',
+                          tr('No saved accounts.'),
                           style: TextStyle(color: WebsColors.textLight(context)),
                         ),
                       ),
@@ -836,24 +837,21 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Remove account?'),
+        title: Text(tr('Remove account?')),
         content: Text(
           isCurrent
-              ? 'Remove $name from this phone? You are signed in to it, so '
-                  'you will be signed out. Your chats on this phone will be kept, '
-                  'but you will need to sign in again to use this account.'
-              : 'Remove $name from this phone? You can add it again later by '
-                  'signing in.',
+              ? tr('Remove {name} from this phone? You are signed in to it, so you will be signed out. Your chats on this phone will be kept, but you will need to sign in again to use this account.', {'name': name})
+              : tr('Remove {name} from this phone? You can add it again later by signing in.', {'name': name}),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Cancel'),
+            child: Text(tr('Cancel')),
           ),
           FilledButton(
             onPressed: () => Navigator.pop(ctx, true),
             style: FilledButton.styleFrom(backgroundColor: Colors.redAccent),
-            child: const Text('Remove'),
+            child: Text(tr('Remove')),
           ),
         ],
       ),
@@ -874,7 +872,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
         (route) => false,
       );
     } else if (mounted) {
-      _showMessage('Account removed from this phone.');
+      _showMessage(tr('Account removed from this phone.'));
     }
     return true;
   }
@@ -889,7 +887,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
       );
     } catch (e) {
       if (!mounted) return;
-      _showMessage('Could not switch account.');
+      _showMessage(tr('Could not switch account.'));
     }
   }
 
@@ -919,27 +917,27 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
         _ChatListItem.announcement(_announcement!),
         const _ChatListItem.spacer(16),
       ],
-      const _ChatListItem.sectionTitle(title: 'Webs'),
+      _ChatListItem.sectionTitle(title: 'Webs'),
       if (filteredRegistered.isEmpty)
         _ChatListItem.sectionEmpty(
           icon: _searchQuery.isEmpty ? Icons.people_outline : Icons.search_off,
           text: _searchQuery.isEmpty
-              ? 'None of your phone contacts are using Webs yet.'
-              : 'No registered contacts match "$_searchQuery".',
+              ? tr('None of your phone contacts are using Webs yet.')
+              : tr('No registered contacts match "{query}".', {'query': _searchQuery}),
         )
       else
         ...filteredRegistered.map((contact) => _ChatListItem.registered(contact)),
       const _ChatListItem.spacer(28),
       const _ChatListItem.divider(),
       const _ChatListItem.spacer(24),
-      const _ChatListItem.sectionTitle(title: 'Invite to Webs'),
-      const _ChatListItem.sectionSubtitle(text: 'Contacts who are not registered with Webs.'),
+      _ChatListItem.sectionTitle(title: tr('Invite to Webs')),
+      _ChatListItem.sectionSubtitle(text: tr('Contacts who are not registered with Webs.')),
       if (filteredInvites.isEmpty)
         _ChatListItem.sectionEmpty(
           icon: _searchQuery.isEmpty ? Icons.check_circle_outline : Icons.search_off,
           text: _searchQuery.isEmpty
-              ? 'All contacts with phone numbers are already using Webs.'
-              : 'No unregistered contacts match "$_searchQuery".',
+              ? tr('All contacts with phone numbers are already using Webs.')
+              : tr('No unregistered contacts match "{query}".', {'query': _searchQuery}),
         )
       else
         ...filteredInvites.map((contact) => _ChatListItem.invite(contact)),
@@ -954,13 +952,13 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
             textInputAction: TextInputAction.search,
             style: TextStyle(color: WebsColors.textDark(context)),
             decoration: InputDecoration(
-              hintText: 'Search by name or phone number',
+              hintText: tr('Search by name or phone number'),
               hintStyle: TextStyle(color: WebsColors.textLight(context)),
               prefixIcon: const Icon(Icons.search, color: WebsColors.primaryGreen),
               suffixIcon: _searchQuery.isEmpty
                   ? null
                   : IconButton(
-                      tooltip: 'Clear',
+                      tooltip: tr('Clear'),
                       icon: Icon(Icons.close, color: WebsColors.textLight(context)),
                       onPressed: () => _searchController.clear(),
                     ),
@@ -1042,7 +1040,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
   Widget _buildAnnouncementTile() {
     if (_announcement == null) return const SizedBox.shrink();
 
-    final title = _announcement!['title'] ?? 'Webs Update';
+    final title = _announcement!['title'] ?? tr('Webs Update');
     final body = _announcement!['body'] ?? '';
 
     return Container(
@@ -1078,7 +1076,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                       Row(
                         children: [
                           Text(
-                            'Webs Updates',
+                            tr('Webs Updates'),
                             style: TextStyle(
                               fontSize: 16,
                               fontWeight: FontWeight.w700,
@@ -1101,7 +1099,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                 ),
                 const SizedBox(width: 10),
                 _hasSeenAnnouncement
-                    ? Text('Just now', style: TextStyle(fontSize: 12, color: WebsColors.textLight(context)))
+                    ? Text(tr('Just now'), style: TextStyle(fontSize: 12, color: WebsColors.textLight(context)))
                     : Container(
                         constraints: const BoxConstraints(minWidth: 26, minHeight: 26),
                         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
@@ -1131,9 +1129,9 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Chats', style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: WebsColors.textDark(context))),
+        Text(tr('Chats'), style: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: WebsColors.textDark(context))),
         const SizedBox(height: 6),
-        Text('People from your phone contacts who use Webs.', style: TextStyle(fontSize: 14, color: WebsColors.textLight(context))),
+        Text(tr('People from your phone contacts who use Webs.'), style: TextStyle(fontSize: 14, color: WebsColors.textLight(context))),
       ],
     );
   }
@@ -1222,7 +1220,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
                         Text(
                           _otherChatRegisteredNames[contact.phoneNumber] != null
                               ? '~ ${_otherChatRegisteredNames[contact.phoneNumber]} · Not in your contacts'
-                              : 'Not in your contacts',
+                              : tr('Not in your contacts'),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(fontSize: 11, color: WebsColors.textLight(context)),
@@ -1263,7 +1261,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
       return Text('', style: TextStyle(fontSize: 13, color: light));
     }
 
-    final prefix = summary.lastMessageIsMine ? 'You: ' : '';
+    final prefix = summary.lastMessageIsMine ? tr('You: ') : '';
     final timeLabel = _formatRelativeTime(summary.lastMessageAt);
 
     return Row(
@@ -1323,10 +1321,10 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
     final now = DateTime.now();
     final diff = now.difference(local);
 
-    if (diff.inSeconds < 60) return 'Just now';
+    if (diff.inSeconds < 60) return tr('Just now');
     if (diff.inMinutes < 60) return '${diff.inMinutes} min';
     if (diff.inHours < 24) return '${diff.inHours} hr';
-    if (diff.inDays == 1) return 'Yesterday';
+    if (diff.inDays == 1) return tr('Yesterday');
     if (diff.inDays < 7) return '${diff.inDays} days';
 
     final day = local.day.toString().padLeft(2, '0');
@@ -1401,12 +1399,12 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
     final currentUserId = _currentUserId;
 
     if (currentUserId == null) {
-      _showMessage('Your user information is not available. Please refresh and try again.');
+      _showMessage(tr('Your user information is not available. Please refresh and try again.'));
       return;
     }
 
     if (currentUserId == user.id) {
-      _showMessage('You cannot start a chat with yourself.');
+      _showMessage(tr('You cannot start a chat with yourself.'));
       return;
     }
 
@@ -1451,13 +1449,16 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
   }
 
   Future<void> _inviteContact(PhoneContact contact) async {
-    final message = 'Hi ${contact.name}! I am using Webs, a free app for '
-        'private messaging and live location sharing with friends and family. '
-        'With Webs you can:\n'
-        '- Chat privately with your contacts\n'
-        '- Share your live location on the map\n'
-        '- See which of your contacts are already on Webs\n'
-        'Join me on Webs! Download it here: https://webzapp.org/downloads/';
+    // Sent in the language the user chose for Webs.
+    final message = tr(
+      'Hi {name}! I am using Webs, a free app for private messaging and live '
+      'location sharing with friends and family. With Webs you can:\n'
+      '- Chat privately with your contacts\n'
+      '- Share your live location on the map\n'
+      '- See which of your contacts are already on Webs\n'
+      'Join me on Webs! Download it here: {link}',
+      {'name': contact.name, 'link': 'https://webzapp.org/downloads/'},
+    );
 
     // Encode manually so spaces become %20, not '+'
     final phone = contact.phoneNumber.replaceAll(RegExp(r'[^\d+]'), '');
@@ -1466,11 +1467,11 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
     try {
       final launched = await launchUrl(smsUri, mode: LaunchMode.externalApplication);
       if (!launched && mounted) {
-        _showMessage('Could not open the SMS application.');
+        _showMessage(tr('Could not open the SMS application.'));
       }
     } catch (_) {
       if (mounted) {
-        _showMessage('Could not open the SMS application.');
+        _showMessage(tr('Could not open the SMS application.'));
       }
     }
   }
@@ -1516,13 +1517,13 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 20),
             Text(
-              'We could not load your contacts.',
+              tr('We could not load your contacts.'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: WebsColors.textDark(context)),
             ),
             const SizedBox(height: 8),
             Text(
-              _errorMessage ?? 'Please try again.',
+              _errorMessage ?? tr('Please try again.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: WebsColors.textLight(context)),
             ),
@@ -1530,7 +1531,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
             FilledButton.icon(
               onPressed: _loadContacts,
               icon: const Icon(Icons.refresh),
-              label: const Text('Try again'),
+              label: Text(tr('Try again')),
               style: FilledButton.styleFrom(
                 backgroundColor: WebsColors.primaryGreen,
                 padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),
@@ -1557,12 +1558,12 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
             ),
             const SizedBox(height: 20),
             Text(
-              'No contacts found.',
+              tr('No contacts found.'),
               style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: WebsColors.textDark(context)),
             ),
             const SizedBox(height: 8),
             Text(
-              'Add phone numbers to your phone contacts and refresh Webs.',
+              tr('Add phone numbers to your phone contacts and refresh Webs.'),
               textAlign: TextAlign.center,
               style: TextStyle(color: WebsColors.textLight(context)),
             ),
@@ -1570,7 +1571,7 @@ class _ChatsScreenState extends State<ChatsScreen> with WidgetsBindingObserver {
             FilledButton.icon(
               onPressed: _loadContacts,
               icon: const Icon(Icons.refresh),
-              label: const Text('Refresh contacts'),
+              label: Text(tr('Refresh contacts')),
               style: FilledButton.styleFrom(
                 backgroundColor: WebsColors.primaryGreen,
                 padding: const EdgeInsets.symmetric(horizontal: 32, vertical: 14),

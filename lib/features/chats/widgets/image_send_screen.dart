@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -112,17 +113,17 @@ class _ImageSendScreenState extends State<ImageSendScreen> {
         foregroundColor: Colors.white,
         leading: IconButton(
           icon: const Icon(Icons.close),
-          tooltip: 'Cancel',
+          tooltip: tr('Cancel'),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Text(
-          _photos.length > 1 ? '${_index + 1} of ${_photos.length}' : 'Photo',
+          _photos.length > 1 ? tr('{n} of {total}', {'n': _index + 1, 'total': _photos.length}) : tr('Photo'),
           style: const TextStyle(fontSize: 16),
         ),
         actions: [
           IconButton(
             icon: const Icon(Icons.delete_outline),
-            tooltip: 'Remove this photo',
+            tooltip: tr('Remove this photo'),
             onPressed: _remove,
           ),
         ],
@@ -209,7 +210,7 @@ class _ImageSendScreenState extends State<ImageSendScreen> {
           Padding(
             padding: const EdgeInsets.only(top: 2),
             child: Text(
-              'To ${widget.recipientName}',
+              tr('To {recipientName}', {'recipientName': widget.recipientName}),
               style: const TextStyle(color: Colors.white54, fontSize: 12),
             ),
           ),
@@ -230,7 +231,7 @@ class _ImageSendScreenState extends State<ImageSendScreen> {
                       textCapitalization: TextCapitalization.sentences,
                       style: const TextStyle(color: Colors.white),
                       decoration: InputDecoration(
-                        hintText: 'Add a caption…',
+                        hintText: tr('Add a caption…'),
                         hintStyle: const TextStyle(color: Colors.white60),
                         filled: true,
                         fillColor: Colors.white12,
@@ -251,7 +252,7 @@ class _ImageSendScreenState extends State<ImageSendScreen> {
                     onPressed: _send,
                     backgroundColor: _green,
                     foregroundColor: Colors.white,
-                    tooltip: 'Send',
+                    tooltip: tr('Send'),
                     child: const Icon(Icons.send),
                   ),
                 ],

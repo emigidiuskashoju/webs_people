@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -81,11 +82,11 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
 
   Future<void> _submit() async {
     if (_nameController.text.trim().isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please enter a name')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Please enter a name'))));
       return;
     }
     if (_selectedLocation == null) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Please select a location on the map')));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Please select a location on the map'))));
       return;
     }
 
@@ -93,7 +94,7 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
 
     try {
       final token = await AuthStorage().getToken();
-      if (token == null) throw Exception("Not logged in");
+      if (token == null) throw Exception(tr('Not logged in'));
 
       var request = http.MultipartRequest(
         'POST',
@@ -125,7 +126,7 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
           _submitting = false;
         });
       } else {
-        throw Exception('Failed to save: ${response.body}');
+        throw Exception(tr('Failed to save: {body}', {'body': response.body}));
       }
     } catch (e) {
       if (!mounted) return;
@@ -137,14 +138,14 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
   void _copyLink() {
     if (_createdPlace == null) return;
     Clipboard.setData(ClipboardData(text: _createdPlace!.shareLink));
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Link copied to clipboard!')));
+    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(tr('Link copied to clipboard!'))));
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Register Business Location'),
+        title: Text(tr('Register Business Location')),
       ),
       body: _createdPlace != null
           ? _buildSuccessView()
@@ -163,9 +164,9 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
           children: [
             const Icon(Icons.check_circle, color: WebsColors.primaryGreen, size: 80),
             const SizedBox(height: 16),
-            const Text('Location Registered!', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
+            Text(tr('Location Registered!'), style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
-            Text('Share this link with your customers so they can find you:', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey[600])),
+            Text(tr('Share this link with your customers so they can find you:'), textAlign: TextAlign.center, style: TextStyle(color: Colors.grey[600])),
             const SizedBox(height: 24),
             Container(
               padding: const EdgeInsets.all(16),
@@ -187,7 +188,7 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
                   child: OutlinedButton.icon(
                     onPressed: () => launchUrl(Uri.parse(_createdPlace!.shareLink)),
                     icon: const Icon(Icons.open_in_browser),
-                    label: const Text('Test Link'),
+                    label: Text(tr('Test Link')),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -195,7 +196,7 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
                   child: FilledButton.icon(
                     onPressed: _copyLink,
                     icon: const Icon(Icons.copy),
-                    label: const Text('Copy Link'),
+                    label: Text(tr('Copy Link')),
                     style: FilledButton.styleFrom(backgroundColor: WebsColors.primaryGreen),
                   ),
                 ),
@@ -211,7 +212,7 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
                   _logoFile = null;
                 });
               },
-              child: const Text('Register another location'),
+              child: Text(tr('Register another location')),
             ),
           ],
         ),
@@ -267,12 +268,12 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text('Tap the map to place the pin exactly on your shop.', style: TextStyle(fontSize: 12, color: Colors.grey)),
+              Text(tr('Tap the map to place the pin exactly on your shop.'), style: TextStyle(fontSize: 12, color: Colors.grey)),
               const SizedBox(height: 12),
               TextField(
                 controller: _nameController,
-                decoration: const InputDecoration(
-                  labelText: 'Business Name (e.g. Ubepari Store)',
+                decoration: InputDecoration(
+                  labelText: tr('Business Name (e.g. Ubepari Store)'),
                   border: OutlineInputBorder(),
                 ),
               ),
@@ -283,7 +284,7 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
                     child: OutlinedButton.icon(
                       onPressed: () => _pickImage(false),
                       icon: const Icon(Icons.photo),
-                      label: Text(_photoFile == null ? 'Add Photo' : 'Photo Selected'),
+                      label: Text(_photoFile == null ? tr('Add Photo') : tr('Photo Selected')),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -291,7 +292,7 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
                     child: OutlinedButton.icon(
                       onPressed: () => _pickImage(true),
                       icon: const Icon(Icons.image),
-                      label: Text(_logoFile == null ? 'Add Logo' : 'Logo Selected'),
+                      label: Text(_logoFile == null ? tr('Add Logo') : tr('Logo Selected')),
                     ),
                   ),
                 ],
@@ -305,7 +306,7 @@ class _CreatePlaceScreenState extends State<CreatePlaceScreen> {
                   style: FilledButton.styleFrom(backgroundColor: WebsColors.primaryGreen),
                   child: _submitting
                       ? const CircularProgressIndicator(color: Colors.white)
-                      : const Text('Generate Location Link', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                      : Text(tr('Generate Location Link'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                 ),
               ),
             ],

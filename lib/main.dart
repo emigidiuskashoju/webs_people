@@ -1,8 +1,10 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:async';
 
 import 'package:firebase_analytics/firebase_analytics.dart'; // <-- ADDED
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 
 import 'app/routes.dart';
 import 'app/splash_screen.dart';
@@ -121,6 +123,7 @@ class _WebsAppState extends State<WebsApp> {
   void initState() {
     super.initState();
 
+    AppLanguage.code.addListener(_onLanguageChanged);
     _loadAppearance();
     _preloadChats();
     _loadToken();
@@ -130,8 +133,13 @@ class _WebsAppState extends State<WebsApp> {
     BwLinks.instance.start(websNavigatorKey);
   }
 
+  void _onLanguageChanged() {
+    if (mounted) setState(() {});
+  }
+
   @override
   void dispose() {
+    AppLanguage.code.removeListener(_onLanguageChanged);
     _localNotificationTapSubscription?.cancel();
     _fcmTapSubscription?.cancel();
     _locationTapSubscription?.cancel();
@@ -139,6 +147,7 @@ class _WebsAppState extends State<WebsApp> {
   }
 
   Future<void> _loadAppearance() async {
+    await AppLanguage.load();   // English or Kiswahili
     final themeMode = await _appearanceService.getThemeMode();
     if (!mounted) return;
     setState(() {
@@ -245,7 +254,7 @@ class _WebsAppState extends State<WebsApp> {
       isSavedContact = false;
       registeredName =
           payloadSenderName.trim().isNotEmpty ? payloadSenderName.trim() : null;
-      name = registeredName ?? 'Webs user';
+      name = registeredName ?? tr('Webs user');
     }
 
     final navigator = websNavigatorKey.currentState;
@@ -344,6 +353,15 @@ class _WebsAppState extends State<WebsApp> {
       debugShowCheckedModeBanner: false,
       title: 'Webs',
       themeMode: _themeMode,
+      // English or Kiswahili (Settings > Language). Also translates the
+      // built-in parts such as date pickers and "Cancel" / "OK".
+      locale: AppLanguage.locale,
+      supportedLocales: const [Locale('en'), Locale('sw')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       theme: ThemeData(
         useMaterial3: true,
         brightness: Brightness.light,

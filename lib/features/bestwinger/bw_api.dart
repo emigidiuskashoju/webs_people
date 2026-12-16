@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -125,7 +126,7 @@ class BwApi {
     final uri = Uri.parse('$kShopickyUrl/track').replace(queryParameters: {'code': normalizeCode(code)});
     final res = await _send(() => http.get(uri, headers: _headers));
     final order = (jsonDecode(res.body) as Map<String, dynamic>)['order'];
-    if (order is! Map<String, dynamic>) throw const BwApiException('No order found with that code.');
+    if (order is! Map<String, dynamic>) throw BwApiException(tr('No order found with that code.'));
     return BwOrder.fromJson(order);
   }
 
@@ -182,22 +183,22 @@ class BwApi {
     try {
       res = await call().timeout(_timeout);
     } catch (_) {
-      throw const BwApiException('Could not reach Shopicky. Check your internet and try again.');
+      throw BwApiException(tr('Could not reach Shopicky. Check your internet and try again.'));
     }
     if (res.statusCode >= 200 && res.statusCode < 300) return res;
     switch (res.statusCode) {
       case 404:
-        throw const BwApiException('No order found with that code.');
+        throw BwApiException(tr('No order found with that code.'));
       case 403:
-        throw const BwApiException('This link has expired. Open the latest Shopicky email again.');
+        throw BwApiException(tr('This link has expired. Open the latest Shopicky email again.'));
       case 409:
-        throw const BwApiException('This order is no longer being delivered.');
+        throw BwApiException(tr('This order is no longer being delivered.'));
       case 422:
-        throw const BwApiException('Shopicky could not accept that. Please try again.');
+        throw BwApiException(tr('Shopicky could not accept that. Please try again.'));
       case 429:
-        throw const BwApiException('Too many tries — wait a minute and try again.');
+        throw BwApiException(tr('Too many tries — wait a minute and try again.'));
       default:
-        throw BwApiException('Shopicky is not available right now (${res.statusCode}).');
+        throw BwApiException(tr('Shopicky is not available right now ({statusCode}).', {'statusCode': res.statusCode}));
     }
   }
 }

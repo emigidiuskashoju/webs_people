@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -72,7 +73,7 @@ class ChatRepository {
     final trimmedText = text.trim();
 
     if (trimmedText.isEmpty) {
-      throw const ApiException('Message cannot be empty.');
+      throw ApiException(tr('Message cannot be empty.'));
     }
 
     final localId = _uuid.v4();

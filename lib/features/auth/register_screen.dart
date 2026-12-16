@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 
@@ -74,7 +75,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       if (!mounted) return;
       final message = e is ApiException
           ? e.message
-          : 'Registration failed. Please try again.';
+          : tr('Registration failed. Please try again.');
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text(message)),
       );
@@ -85,26 +86,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   String? _validateName(String? value) {
     final name = value?.trim() ?? '';
-    if (name.isEmpty) return 'Enter your name.';
-    if (name.length < 2) return 'Name is too short.';
+    if (name.isEmpty) return tr('Enter your name.');
+    if (name.length < 2) return tr('Name is too short.');
     return null;
   }
 
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Enter your email.';
+    if (email.isEmpty) return tr('Enter your email.');
     final emailRegex = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
     if (!emailRegex.hasMatch(email)) {
-      return 'Enter a valid email address.';
+      return tr('Enter a valid email address.');
     }
     return null;
   }
 
   String? _validateNationalNumber(String? value) {
     final digits = (value ?? '').replaceAll(RegExp(r'\D'), '');
-    if (digits.isEmpty) return 'Enter your phone number.';
-    if (digits.length < 7) return 'Phone number is too short.';
-    if (digits.length > 15) return 'Phone number is too long.';
+    if (digits.isEmpty) return tr('Enter your phone number.');
+    if (digits.length < 7) return tr('Phone number is too short.');
+    if (digits.length > 15) return tr('Phone number is too long.');
     return null;
   }
 
@@ -149,7 +150,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
       appBar: AppBar(
-        title: const Text('Create your Webs account'),
+        title: Text(tr('Create your Webs account')),
       ),
       body: WebsBackground(
         child: SafeArea(
@@ -183,7 +184,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Welcome to Webs',
+                    tr('Welcome to Webs'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 26,
@@ -193,8 +194,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Create your account once. '
-                    'We will verify your email and keep you signed in.',
+                    tr('Create your account once. We will verify your email and keep you signed in.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 15,
@@ -209,7 +209,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     enabled: !_isLoading,
                     style: TextStyle(color: WebsColors.textDark(context)),
                     decoration: _fieldDecoration(
-                      label: 'Name',
+                      label: tr('Name'),
                       icon: Icons.person,
                     ),
                     validator: _validateName,
@@ -222,7 +222,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     enabled: !_isLoading,
                     style: TextStyle(color: WebsColors.textDark(context)),
                     decoration: _fieldDecoration(
-                      label: 'Email',
+                      label: tr('Email'),
                       icon: Icons.email,
                     ),
                     validator: _validateEmail,
@@ -258,8 +258,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text(
-                              'Continue',
+                          : Text(
+                              tr('Continue'),
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -278,7 +278,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             );
                           },
                     child: Text(
-                      'Already have an account? Login',
+                      tr('Already have an account? Login'),
                       style: TextStyle(
                         color: WebsColors.primaryGreen,
                         fontWeight: FontWeight.w600,
@@ -287,9 +287,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    'Your email is used for verification. '
-                    'Your phone number is used to help find connections '
-                    'from your contacts.',
+                    tr('Your email is used for verification. Your phone number is used to help find connections from your contacts.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: WebsColors.textLight(context),

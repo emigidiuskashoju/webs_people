@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '/core/theme/webs_colors.dart';
@@ -50,7 +51,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: const Text('My Connections')),
+      appBar: AppBar(title: Text(tr('My Connections'))),
       body: WebsBackground(child: SafeArea(child: _buildBody())),
     );
   }
@@ -100,7 +101,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                     borderRadius: BorderRadius.circular(16),
                   ),
                 ),
-                child: const Text('Try Again'),
+                child: Text(tr('Try Again')),
               ),
             ],
           ),
@@ -124,7 +125,7 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
             const SizedBox(height: 16),
             Center(
               child: Text(
-                'You have no connections yet.',
+                tr('You have no connections yet.'),
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: FontWeight.w600,
@@ -175,14 +176,14 @@ class _ConnectionsScreenState extends State<ConnectionsScreen> {
                 ),
               ),
               title: Text(
-                'Connection',
+                tr('Connection'),
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   color: WebsColors.textDark(context),
                 ),
               ),
               subtitle: Text(
-                'User ${connection.senderId} ↔ User ${connection.receiverId}',
+                tr('User {senderId} ↔ User {receiverId}', {'senderId': connection.senderId, 'receiverId': connection.receiverId}),
                 style: TextStyle(color: WebsColors.textLight(context)),
               ),
               trailing: const Icon(

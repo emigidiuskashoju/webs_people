@@ -1,3 +1,5 @@
+import '../../settings/language_switch.dart';
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:country_picker/country_picker.dart';
 import 'package:flutter/material.dart';
 
@@ -78,8 +80,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Registration failed. Please try again.'),
+        SnackBar(
+          content: Text(tr('Registration failed. Please try again.')),
         ),
       );
     } finally {
@@ -89,24 +91,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
 
   String? _validateName(String? value) {
     final name = value?.trim() ?? '';
-    if (name.isEmpty) return 'Enter your name.';
-    if (name.length < 2) return 'Name is too short.';
+    if (name.isEmpty) return tr('Enter your name.');
+    if (name.length < 2) return tr('Name is too short.');
     return null;
   }
 
   String? _validateEmail(String? value) {
     final email = value?.trim() ?? '';
-    if (email.isEmpty) return 'Enter your email.';
+    if (email.isEmpty) return tr('Enter your email.');
     final valid = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email);
-    if (!valid) return 'Enter a valid email address.';
+    if (!valid) return tr('Enter a valid email address.');
     return null;
   }
 
   String? _validateNationalNumber(String? value) {
     final digits = (value ?? '').replaceAll(RegExp(r'\D'), '');
-    if (digits.isEmpty) return 'Enter your phone number.';
-    if (digits.length < 7) return 'Phone number is too short.';
-    if (digits.length > 15) return 'Phone number is too long.';
+    if (digits.isEmpty) return tr('Enter your phone number.');
+    if (digits.length < 7) return tr('Phone number is too short.');
+    if (digits.length > 15) return tr('Phone number is too long.');
     return null;
   }
 
@@ -114,7 +116,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Create Account'),
+        title: Text(tr('Create Account')),
+        actions: [
+          LanguageSwitchButton(restartTo: (_) => const RegisterScreen()),
+        ],
       ),
       body: SafeArea(
         child: SingleChildScrollView(
@@ -128,7 +133,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 const Icon(Icons.hub, size: 64),
                 const SizedBox(height: 20),
                 Text(
-                  'Create your Webs account',
+                  tr('Create your Webs account'),
                   textAlign: TextAlign.center,
                   style: Theme.of(context)
                       .textTheme
@@ -137,7 +142,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'We will send a verification code to your email.',
+                  tr('We will send a verification code to your email.'),
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.bodyMedium,
                 ),
@@ -145,8 +150,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                 TextFormField(
                   controller: _nameController,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Name',
+                  decoration: InputDecoration(
+                    labelText: tr('Name'),
                     prefixIcon: Icon(Icons.person_outline),
                     border: OutlineInputBorder(),
                   ),
@@ -157,8 +162,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   controller: _emailController,
                   keyboardType: TextInputType.emailAddress,
                   textInputAction: TextInputAction.next,
-                  decoration: const InputDecoration(
-                    labelText: 'Email',
+                  decoration: InputDecoration(
+                    labelText: tr('Email'),
                     prefixIcon: Icon(Icons.email_outlined),
                     border: OutlineInputBorder(),
                   ),
@@ -184,7 +189,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           width: 22,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text('Continue'),
+                      : Text(tr('Continue')),
                 ),
                 const SizedBox(height: 12),
                 TextButton(
@@ -196,7 +201,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             '/login',
                           );
                         },
-                  child: const Text('Already have an account? Login'),
+                  child: Text(tr('Already have an account? Login')),
                 ),
               ],
             ),

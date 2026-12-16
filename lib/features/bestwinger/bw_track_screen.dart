@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -58,7 +59,7 @@ class _BwTrackScreenState extends State<BwTrackScreen> {
     }
     final code = BwApi.normalizeCode(text);
     if (!RegExp(r'^[A-Z]{2}-[A-Z0-9]{6}$').hasMatch(code)) {
-      setState(() => _inputError = 'Enter your tracking code, like SP-7Q3K9P');
+      setState(() => _inputError = tr('Enter your tracking code, like SP-7Q3K9P'));
       return;
     }
     setState(() => _inputError = null);
@@ -76,7 +77,7 @@ class _BwTrackScreenState extends State<BwTrackScreen> {
     final textLight = WebsColors.textLight(context);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Track')),
+      appBar: AppBar(title: Text(tr('Track'))),
       body: RefreshIndicator(
         onRefresh: _refreshSaved,
         child: ListView(
@@ -98,11 +99,10 @@ class _BwTrackScreenState extends State<BwTrackScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Meet on the map', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: textDark)),
+                        Text(tr('Meet on the map'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 17, color: textDark)),
                         const SizedBox(height: 4),
                         Text(
-                          'Follow a Shopicky delivery live: the buyer and the seller see each other '
-                          'until the product is handed over. One of you can use the website and the other Webs.',
+                          tr('Follow a Shopicky delivery live: the buyer and the seller see each other until the product is handed over. One of you can use the website and the other Webs.'),
                           style: TextStyle(color: textLight, height: 1.3),
                         ),
                       ],
@@ -114,7 +114,7 @@ class _BwTrackScreenState extends State<BwTrackScreen> {
             const SizedBox(height: 18),
 
             // ---- Track by code (or seller link)
-            Text('Track a delivery', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: textDark)),
+            Text(tr('Track a delivery'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: textDark)),
             const SizedBox(height: 8),
             TextField(
               controller: _input,
@@ -122,8 +122,8 @@ class _BwTrackScreenState extends State<BwTrackScreen> {
               textInputAction: TextInputAction.go,
               onSubmitted: (_) => _track(),
               decoration: InputDecoration(
-                hintText: 'SP-7Q3K9P',
-                helperText: 'Your tracking code from Shopicky. Sellers can paste the link from their order email.',
+                hintText: tr('SP-7Q3K9P'),
+                helperText: tr('Your tracking code from Shopicky. Sellers can paste the link from their order email.'),
                 helperMaxLines: 2,
                 errorText: _inputError,
                 prefixIcon: const Icon(Icons.qr_code_2),
@@ -140,13 +140,13 @@ class _BwTrackScreenState extends State<BwTrackScreen> {
               ),
               onPressed: _track,
               icon: const Icon(Icons.map_outlined),
-              label: const Text('Track on the map', style: TextStyle(fontWeight: FontWeight.bold)),
+              label: Text(tr('Track on the map'), style: TextStyle(fontWeight: FontWeight.bold)),
             ),
 
             // ---- Recent deliveries
             if (_saved.isNotEmpty) ...[
               const SizedBox(height: 22),
-              Text('Your deliveries', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: textDark)),
+              Text(tr('Your deliveries'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: textDark)),
               const SizedBox(height: 6),
               ..._saved.map((d) => Card(
                     margin: const EdgeInsets.only(bottom: 8),
@@ -158,9 +158,9 @@ class _BwTrackScreenState extends State<BwTrackScreen> {
                             color: d.isSeller ? const Color(0xFFB8860B) : const Color(0xFFF57C00)),
                       ),
                       title: Text(d.title.isEmpty ? d.code : d.title, maxLines: 1, overflow: TextOverflow.ellipsis),
-                      subtitle: Text('${d.code} · ${d.isSeller ? 'You are the seller' : 'You are the buyer'}'),
+                      subtitle: Text('${d.code} · ${d.isSeller ? tr('You are the seller') : tr('You are the buyer')}'),
                       trailing: IconButton(
-                        tooltip: 'Remove',
+                        tooltip: tr('Remove'),
                         icon: const Icon(Icons.close),
                         onPressed: () async {
                           await BwSavedDeliveries.forget(d.key);
@@ -185,11 +185,11 @@ class _BwTrackScreenState extends State<BwTrackScreen> {
               ),
               onPressed: _visitShopicky,
               icon: const Icon(Icons.storefront_outlined),
-              label: const Text('Visit Shopicky', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              label: Text(tr('Visit Shopicky'), style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
             ),
             const SizedBox(height: 6),
             Text(
-              'Buy and sell near you on shopicky.webzapp.org',
+              tr('Buy and sell near you on shopicky.webzapp.org'),
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: textLight),
             ),

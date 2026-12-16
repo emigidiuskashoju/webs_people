@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -72,7 +73,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Could not create your PIN: $e'),
+          content: Text(tr('Could not create your PIN: {e}', {'e': e})),
           duration: const Duration(seconds: 6),
         ),
       );
@@ -83,17 +84,17 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
 
   String? _validatePin(String? value) {
     final pin = value ?? '';
-    if (pin.isEmpty) return 'Enter a 4-digit PIN.';
-    if (pin.length != 4) return 'PIN must be exactly 4 digits.';
+    if (pin.isEmpty) return tr('Enter a 4-digit PIN.');
+    if (pin.length != 4) return tr('PIN must be exactly 4 digits.');
     if (!RegExp(r'^\d{4}$').hasMatch(pin)) {
-      return 'PIN must contain only numbers.';
+      return tr('PIN must contain only numbers.');
     }
     return null;
   }
 
   String? _validateConfirmation(String? value) {
     if (value != _passwordController.text) {
-      return 'PINs do not match.';
+      return tr('PINs do not match.');
     }
     return null;
   }
@@ -105,8 +106,8 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Text(
-          'Create PIN',
+        title: Text(
+          tr('Create PIN'),
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -154,7 +155,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Create your 4-digit PIN',
+                    tr('Create your 4-digit PIN'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 24,
@@ -164,8 +165,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Your email has been verified. '
-                    'Choose a 4-digit PIN to finish your account.',
+                    tr('Your email has been verified. Choose a 4-digit PIN to finish your account.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,
@@ -193,7 +193,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                       fontWeight: FontWeight.bold,
                     ),
                     decoration: InputDecoration(
-                      labelText: '4-digit PIN',
+                      labelText: tr('4-digit PIN'),
                       counterText: '',
                       prefixIcon: const Icon(Icons.lock_outline),
                       filled: true,
@@ -246,7 +246,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                       if (!_isLoading) _createPassword();
                     },
                     decoration: InputDecoration(
-                      labelText: 'Confirm 4-digit PIN',
+                      labelText: tr('Confirm 4-digit PIN'),
                       counterText: '',
                       prefixIcon: const Icon(Icons.lock_outline),
                       filled: true,
@@ -299,8 +299,8 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text(
-                              'Finish Registration',
+                          : Text(
+                              tr('Finish Registration'),
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -313,8 +313,7 @@ class _CreatePasswordScreenState extends State<CreatePasswordScreen> {
                   const SizedBox(height: 16),
 
                   Text(
-                    'Keep this PIN private. You will need it to '
-                    'enter the Security & Track system.',
+                    tr('Keep this PIN private. You will need it to enter the Security & Track system.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 12,

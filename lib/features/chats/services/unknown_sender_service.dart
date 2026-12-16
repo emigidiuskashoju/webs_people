@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:convert';
 
 import 'package:shared_preferences/shared_preferences.dart';
@@ -72,7 +73,7 @@ class UnknownSenderService {
   Future<List<ContactMatchUser>> _lookup(List<int> ids) async {
     final token = await _storage.getToken();
     if (token == null || token.isEmpty) {
-      throw const ApiException('No authentication token was found.');
+      throw ApiException(tr('No authentication token was found.'));
     }
 
     final response = await _apiClient.post(

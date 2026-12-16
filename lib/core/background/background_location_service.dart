@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
@@ -203,7 +204,7 @@ void _onStart(ServiceInstance service) async {
     if (await service.isForegroundService()) {
       service.setForegroundNotificationInfo(
         title: 'Webs',
-        content: 'Sharing your location in the background...',
+        content: tr('Sharing your location in the background...'),
       );
     }
   }

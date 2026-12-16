@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../../auth/models/user_model.dart';
@@ -23,13 +24,13 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
   final TextEditingController _aboutController = TextEditingController();
 
   LocalProfile? _profile;
-  String _message = 'No local profile loaded.';
+  String _message = tr('No local profile loaded.');
   bool _loading = false;
 
   Future<void> _load() async {
     setState(() {
       _loading = true;
-      _message = 'Loading local profile...';
+      _message = tr('Loading local profile...');
     });
     try {
       final profile = await _profileService.getProfile(widget.user.id);
@@ -37,8 +38,8 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
         _profile = profile;
         _aboutController.text = profile?.about ?? '';
         _message = profile == null
-            ? 'No local profile exists.'
-            : 'Local profile loaded.';
+            ? tr('No local profile exists.')
+            : tr('Local profile loaded.');
       });
     } catch (e) {
       setState(() => _message = e.toString());
@@ -50,7 +51,7 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
   Future<void> _save() async {
     setState(() {
       _loading = true;
-      _message = 'Saving profile locally...';
+      _message = tr('Saving profile locally...');
     });
     try {
       final profile = await _profileService.saveProfile(
@@ -59,7 +60,7 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
       );
       setState(() {
         _profile = profile;
-        _message = 'Profile saved to this phone.';
+        _message = tr('Profile saved to this phone.');
       });
     } catch (e) {
       setState(() => _message = e.toString());
@@ -71,14 +72,14 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
   Future<void> _delete() async {
     setState(() {
       _loading = true;
-      _message = 'Deleting local profile...';
+      _message = tr('Deleting local profile...');
     });
     try {
       await _profileService.deleteProfile(widget.user.id);
       setState(() {
         _profile = null;
         _aboutController.clear();
-        _message = 'Local profile deleted.';
+        _message = tr('Local profile deleted.');
       });
     } catch (e) {
       setState(() => _message = e.toString());
@@ -98,7 +99,7 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       extendBodyBehindAppBar: true,
-      appBar: AppBar(title: const Text('Local Profile')),
+      appBar: AppBar(title: Text(tr('Local Profile'))),
       body: WebsBackground(
         child: SafeArea(
           child: Padding(
@@ -120,7 +121,7 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'User: ${widget.user.name}',
+                        tr('User: {name}', {'name': widget.user.name}),
                         style: TextStyle(
                           fontWeight: FontWeight.bold,
                           color: WebsColors.textDark(context),
@@ -128,7 +129,7 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Phone: ${widget.user.phoneNumber}',
+                        tr('Phone: {phoneNumber}', {'phoneNumber': widget.user.phoneNumber}),
                         style: TextStyle(
                           color: WebsColors.textLight(context),
                         ),
@@ -142,7 +143,7 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
                   maxLines: 4,
                   style: TextStyle(color: WebsColors.textDark(context)),
                   decoration: InputDecoration(
-                    labelText: 'About',
+                    labelText: tr('About'),
                     labelStyle:
                         TextStyle(color: WebsColors.textLight(context)),
                     filled: true,
@@ -170,8 +171,8 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  child: const Text(
-                    'Save Locally',
+                  child: Text(
+                    tr('Save Locally'),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -188,8 +189,8 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  child: const Text(
-                    'Load From Local Database',
+                  child: Text(
+                    tr('Load From Local Database'),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -206,8 +207,8 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
-                  child: const Text(
-                    'Delete Local Profile',
+                  child: Text(
+                    tr('Delete Local Profile'),
                     style: TextStyle(
                       fontWeight: FontWeight.bold,
                       color: Colors.white,
@@ -229,7 +230,7 @@ class _ProfileTestScreenState extends State<ProfileTestScreen> {
                 if (_profile != null) ...[
                   const SizedBox(height: 15),
                   Text(
-                    'Updated: ${_profile!.updatedAt}',
+                    tr('Updated: {updatedAt}', {'updatedAt': _profile!.updatedAt}),
                     style: TextStyle(color: WebsColors.textLight(context)),
                   ),
                 ],

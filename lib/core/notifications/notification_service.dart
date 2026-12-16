@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:async';
 import 'dart:io';
 
@@ -254,12 +255,12 @@ class NotificationService {
       playSound: true,
       sound: null,
       actions: <AndroidNotificationAction>[
-        const AndroidNotificationAction(
+        AndroidNotificationAction(
           'msg_reply',
           'Reply',
           allowGeneratedReplies: true,
           inputs: <AndroidNotificationActionInput>[
-            AndroidNotificationActionInput(label: 'Message'),
+            AndroidNotificationActionInput(label: tr('Message')),
           ],
           showsUserInterface: false,
           cancelNotification: false,

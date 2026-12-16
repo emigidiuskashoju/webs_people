@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/webs_colors.dart';
@@ -74,7 +75,7 @@ class PlaceSearchCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Search for a place',
+            tr('Search for a place'),
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 17,
@@ -83,8 +84,7 @@ class PlaceSearchCard extends StatelessWidget {
           ),
           const SizedBox(height: 6),
           Text(
-            'Find any location and get a route. '
-            'The route updates as you move.',
+            tr('Find any location and get a route. The route updates as you move.'),
             style: TextStyle(color: textLight, fontSize: 13),
           ),
           const SizedBox(height: 12),
@@ -96,7 +96,7 @@ class PlaceSearchCard extends StatelessWidget {
             style: TextStyle(color: textDark),
             onChanged: onQueryChanged,
             decoration: InputDecoration(
-              hintText: 'Type a place, e.g. Mwanza',
+              hintText: tr('Type a place, e.g. Mwanza'),
               hintStyle: TextStyle(color: textLight),
               prefixIcon: const Icon(
                 Icons.search,
@@ -105,7 +105,7 @@ class PlaceSearchCard extends StatelessWidget {
               suffixIcon: (controller.text.isEmpty && !hasActiveDestination)
                   ? null
                   : IconButton(
-                      tooltip: 'Clear',
+                      tooltip: tr('Clear'),
                       icon: Icon(Icons.close, color: textLight),
                       onPressed: onClear,
                     ),
@@ -250,7 +250,7 @@ class PlaceSearchCard extends StatelessWidget {
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Route to ${activeDestinationName ?? 'destination'}',
+                          tr('Route to {place}', {'place': activeDestinationName ?? tr('destination')}),
                           style: TextStyle(
                             fontWeight: FontWeight.bold,
                             color: textDark,
@@ -266,14 +266,14 @@ class PlaceSearchCard extends StatelessWidget {
                       _pill(
                         context,
                         icon: Icons.straighten,
-                        label: 'Remaining',
+                        label: tr('Remaining'),
                         value: _formatDistance(remainingDistanceMeters),
                       ),
                       const SizedBox(width: 8),
                       _pill(
                         context,
                         icon: Icons.schedule,
-                        label: 'ETA',
+                        label: tr('ETA'),
                         value: _formatDuration(remainingDurationSeconds),
                       ),
                     ],

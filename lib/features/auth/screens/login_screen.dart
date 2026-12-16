@@ -1,3 +1,5 @@
+import '../../settings/language_switch.dart';
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -61,8 +63,8 @@ class _LoginScreenState extends State<LoginScreen> {
     } catch (_) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Login failed. Please try again.'),
+        SnackBar(
+          content: Text(tr('Login failed. Please try again.')),
         ),
       );
     } finally {
@@ -77,8 +79,8 @@ class _LoginScreenState extends State<LoginScreen> {
       extendBodyBehindAppBar: true,
       appBar: AppBar(
         automaticallyImplyLeading: false,
-        title: const Text(
-          'Security Login',
+        title: Text(
+          tr('Security Login'),
           style: TextStyle(
             fontWeight: FontWeight.bold,
             color: Colors.white,
@@ -87,6 +89,12 @@ class _LoginScreenState extends State<LoginScreen> {
         backgroundColor: const Color(0xFF1B5E20),
         foregroundColor: Colors.white,
         elevation: 0,
+        actions: [
+          LanguageSwitchButton(
+            restartTo: (_) => const LoginScreen(),
+            color: Colors.white,
+          ),
+        ],
         centerTitle: false,
       ),
       body: WebsBackground(
@@ -126,7 +134,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 24),
                   Text(
-                    'Security & Track',
+                    tr('Security & Track'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 24,
@@ -136,8 +144,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   ),
                   const SizedBox(height: 10),
                   Text(
-                    'Enter your email and 4-digit PIN to access '
-                    'your device security and tracking tools.',
+                    tr('Enter your email and 4-digit PIN to access your device security and tracking tools.'),
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 14,
@@ -154,7 +161,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     textInputAction: TextInputAction.next,
                     enabled: !_isLoading,
                     decoration: InputDecoration(
-                      labelText: 'Email',
+                      labelText: tr('Email'),
                       labelStyle:
                           TextStyle(color: WebsColors.textLight(context)),
                       prefixIcon: const Icon(
@@ -177,11 +184,11 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     validator: (value) {
                       final email = value?.trim() ?? '';
-                      if (email.isEmpty) return 'Enter your email.';
+                      if (email.isEmpty) return tr('Enter your email.');
                       final regex =
                           RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$');
                       if (!regex.hasMatch(email)) {
-                        return 'Enter a valid email.';
+                        return tr('Enter a valid email.');
                       }
                       return null;
                     },
@@ -211,7 +218,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       if (!_isLoading) _login();
                     },
                     decoration: InputDecoration(
-                      labelText: '4-digit PIN',
+                      labelText: tr('4-digit PIN'),
                       counterText: '',
                       prefixIcon: const Icon(
                         Icons.lock_outline,
@@ -244,9 +251,9 @@ class _LoginScreenState extends State<LoginScreen> {
                     ),
                     validator: (value) {
                       final pin = value ?? '';
-                      if (pin.isEmpty) return 'Enter your PIN.';
+                      if (pin.isEmpty) return tr('Enter your PIN.');
                       if (pin.length != 4) {
-                        return 'PIN must be exactly 4 digits.';
+                        return tr('PIN must be exactly 4 digits.');
                       }
                       return null;
                     },
@@ -273,8 +280,8 @@ class _LoginScreenState extends State<LoginScreen> {
                                 color: Colors.white,
                               ),
                             )
-                          : const Text(
-                              'Enter Security',
+                          : Text(
+                              tr('Enter Security'),
                               style: TextStyle(
                                 fontSize: 16,
                                 fontWeight: FontWeight.bold,
@@ -295,8 +302,8 @@ class _LoginScreenState extends State<LoginScreen> {
                               '/register',
                             );
                           },
-                    child: const Text(
-                      'Create a new account',
+                    child: Text(
+                      tr('Create a new account'),
                       style: TextStyle(
                         color: WebsColors.primaryGreen,
                         fontWeight: FontWeight.w600,

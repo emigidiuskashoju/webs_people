@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -59,7 +60,7 @@ class MapStyleSheet extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    'Map type',
+                    tr('Map type'),
                     style: TextStyle(
                       fontSize: 20,
                       fontWeight: FontWeight.bold,

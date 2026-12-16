@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -140,11 +141,11 @@ class _LocationTickerState extends State<LocationTicker> {
       );
     }
 
-    add('Location', (d.address ?? 'Locating…'));
-    add('Latitude', _formatCoord(d.latitude));
-    add('Longitude', _formatCoord(d.longitude));
-    add('Accuracy', _formatAccuracy(d.accuracyMeters));
-    add('Speed', _formatSpeed(d.speedMetersPerSecond));
+    add(tr('Location'), (d.address ?? tr('Locating…')));
+    add(tr('Latitude'), _formatCoord(d.latitude));
+    add(tr('Longitude'), _formatCoord(d.longitude));
+    add(tr('Accuracy'), _formatAccuracy(d.accuracyMeters));
+    add(tr('Speed'), _formatSpeed(d.speedMetersPerSecond));
 
     return segments;
   }
@@ -158,10 +159,10 @@ class _LocationTickerState extends State<LocationTicker> {
         alignment: Alignment.centerLeft,
         padding: const EdgeInsets.symmetric(horizontal: 12),
         child: RichText(
-          text: const TextSpan(
+          text: TextSpan(
             children: [
               TextSpan(
-                text: 'Current Location: ',
+                text: tr('Current Location: '),
                 style: TextStyle(
                   color: _goldLabel,
                   fontSize: 12,
@@ -169,7 +170,7 @@ class _LocationTickerState extends State<LocationTicker> {
                 ),
               ),
               TextSpan(
-                text: 'Waiting for GPS fix…',
+                text: tr('Waiting for GPS fix…'),
                 style: TextStyle(
                   color: _greenValue,
                   fontSize: 12,

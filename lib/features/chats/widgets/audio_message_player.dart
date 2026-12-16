@@ -1,3 +1,4 @@
+import 'package:webs_people/core/i18n/tr.dart';
 import 'package:flutter/material.dart';
 
 import '../services/voice_player.dart';
@@ -174,8 +175,8 @@ class NowPlayingBar extends StatelessWidget {
                     Expanded(
                       child: Text(
                         player.title.isNotEmpty
-                            ? 'Voice message · ${player.title}'
-                            : 'Voice message',
+                            ? tr('Voice message · {title}', {'title': player.title})
+                            : tr('Voice message'),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(fontWeight: FontWeight.w600),
@@ -186,7 +187,7 @@ class NowPlayingBar extends StatelessWidget {
                       style: const TextStyle(fontSize: 12),
                     ),
                     IconButton(
-                      tooltip: player.playing ? 'Pause' : 'Play',
+                      tooltip: player.playing ? tr('Pause') : tr('Play'),
                       icon: Icon(
                         player.playing
                             ? Icons.pause_circle_filled
@@ -197,7 +198,7 @@ class NowPlayingBar extends StatelessWidget {
                       onPressed: () => player.toggle(path),
                     ),
                     IconButton(
-                      tooltip: 'Stop',
+                      tooltip: tr('Stop'),
                       icon: const Icon(Icons.close),
                       onPressed: player.stop,
                     ),
